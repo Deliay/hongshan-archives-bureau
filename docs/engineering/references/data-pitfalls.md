@@ -88,6 +88,10 @@ Dummy/training 敌人常见配置：`attrType:1, attrValue:1000, modifierType:1`
 
 `fetchI18nSearch(regex)` 可跨表搜索包含某文本的 i18n 条目，返回 `{ Table, Path, Id }[]`。再用 `fetchI18nText(locale, id)` 获取具体文本。种族/阵营的「相关记载」即基于此实现。
 
+## 源站能力差异
+
+直连源站 `https://ef-direct.edge.fffdan.com` 只提供 table / i18n / audio / bundle / version，**`/vfs/JsonData` 返回 404**。新增数据接口时先确认直连源站是否支持：支持则用 `getApiBase()`，不支持则用 `getJsonApiBase()`（详见 [工程架构规范](../engineering-spec.md)「源站与路由」）。直接硬编码 `endfield-assets.fffdan.com` 会让请求绕过源站选择，禁止。
+
 ## Diff 中的数字 ID
 
 `diff-tables.ts` 同样使用 `safeParse`，i18n 字段检测兼容 `id` 为 number 或 string。比较时始终使用 `String(field.id)`。
