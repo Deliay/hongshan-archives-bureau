@@ -7806,5 +7806,37 @@
     "TH": "คิวเล่นถูกหยุดชั่วคราว กำลังเล่นเฉพาะเพลงนี้",
     "ID": "Antrean putar dijeda; saat ini hanya memutar lagu ini",
     "IT": "Coda di riproduzione in pausa; è in riproduzione solo questo brano"
+  },
+  "source.label": {
+    "CN": "源站",
+    "TC": "源站",
+    "EN": "Data Source",
+    "JP": "データソース",
+    "KR": "데이터 소스",
+    "RU": "Источник данных",
+    "MX": "Fuente de datos",
+    "BR": "Fonte de dados",
+    "DE": "Datenquelle",
+    "FR": "Source de données",
+    "VN": "Nguồn dữ liệu",
+    "TH": "แหล่งข้อมูล",
+    "ID": "Sumber data",
+    "IT": "Fonte dati"
+  },
+  "source.auto": {
+    "CN": "自动（最快节点）",
+    "TC": "自動（最快節點）",
+    "EN": "Auto (fastest)",
+    "JP": "自動（最速ノード）",
+    "KR": "자동(최단 노드)",
+    "RU": "Авто (быстрейший узел)",
+    "MX": "Automático (más rápido)",
+    "BR": "Automático (mais rápido)",
+    "DE": "Automatisch (schnellster Knoten)",
+    "FR": "Automatique (le plus rapide)",
+    "VN": "Tự động (nhanh nhất)",
+    "TH": "อัตโนมัติ (โหนดเร็วที่สุด)",
+    "ID": "Otomatis (tercepat)",
+    "IT": "Automatico (più veloce)"
   }
 }

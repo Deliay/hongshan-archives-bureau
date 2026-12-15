@@ -540,5 +540,9 @@
       "tierSwitch": "階層通路",
       "staticImage": "状態画像"
     }
+  },
+  "source": {
+    "label": "データソース",
+    "auto": "自動（最速ノード）"
   }
 }

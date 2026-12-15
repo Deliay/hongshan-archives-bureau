@@ -540,5 +540,9 @@
       "tierSwitch": "层间通道",
       "staticImage": "状态图"
     }
+  },
+  "source": {
+    "label": "源站",
+    "auto": "自动（最快节点）"
   }
 }

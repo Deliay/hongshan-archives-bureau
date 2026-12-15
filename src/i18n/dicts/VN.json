@@ -540,5 +540,9 @@
       "tierSwitch": "Lối giữa các lớp",
       "staticImage": "Ảnh trạng thái"
     }
+  },
+  "source": {
+    "label": "Nguồn dữ liệu",
+    "auto": "Tự động (nhanh nhất)"
   }
 }

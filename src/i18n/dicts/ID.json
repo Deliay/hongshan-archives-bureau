@@ -540,5 +540,9 @@
       "tierSwitch": "Jalur antar lapisan",
       "staticImage": "Gambar status"
     }
+  },
+  "source": {
+    "label": "Sumber data",
+    "auto": "Otomatis (tercepat)"
   }
 }

@@ -540,5 +540,9 @@
       "tierSwitch": "Tier passage",
       "staticImage": "Status image"
     }
+  },
+  "source": {
+    "label": "Data Source",
+    "auto": "Auto (fastest)"
   }
 }

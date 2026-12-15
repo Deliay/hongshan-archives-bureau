@@ -31,7 +31,7 @@ test.describe('加载提示框与骨架屏 (Loading Indicator & Skeleton)', () =
   })
 
   test('并发请求时显示请求数量', async ({ page }) => {
-    await page.route('**/endfield-assets.fffdan.com/table/**', async route => {
+    await page.route('**/*.fffdan.com/table/**', async route => {
       await new Promise(r => setTimeout(r, 1000))
       await route.continue()
     })
@@ -65,7 +65,7 @@ test.describe('加载提示框与骨架屏 (Loading Indicator & Skeleton)', () =
   })
 
   test('API 失败时显示错误态与重试按钮', async ({ page }) => {
-    await page.route('**/endfield-assets.fffdan.com/**', route => route.abort('connectionrefused'))
+    await page.route('**/*.fffdan.com/**', route => route.abort('connectionrefused'))
 
     await page.goto('/archive/operators')
 

@@ -540,5 +540,9 @@
       "tierSwitch": "층간 통로",
       "staticImage": "상태 이미지"
     }
+  },
+  "source": {
+    "label": "데이터 소스",
+    "auto": "자동(최단 노드)"
   }
 }
