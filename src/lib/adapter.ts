@@ -1,4 +1,4 @@
-import type { Operator, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, EquipAttr, RecipeEntry, Activity, ActivityGroup, ActivityStatus, ActivityTimeRange, StoryRecapScene, StoryRecapChapter, StoryRecapMission, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, BakerChat, BakerMessage, MissionRuntime, MissionQuest, MissionQuestObjective, MissionQuestTreeNode, MusicAlbum, MusicTrack } from './types'
+import type { Operator, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, EquipAttr, RecipeEntry, Activity, ActivityGroup, ActivityStatus, ActivityTimeRange, StoryRecapScene, StoryRecapChapter, StoryRecapMission, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, BakerChat, BakerMessage, MissionRuntime, MissionQuest, MissionQuestObjective, MissionQuestTreeNode, MusicAlbum, MusicTrack, MapMusicSummary, MapMusicDetail, MapMusicMode, MapMusicTrack } from './types'
 import { renderMissionCondition } from './missionCondition'
 import { ACTIVITY_TYPE_GROUPS, SNS_DIALOG_CONTENT_TYPE } from '../data/constants'
 import { onCdnChange } from './cdn'
@@ -778,5 +778,63 @@ export function adaptMusicAlbums(
       }
     })
     .sort((a, b) => a.order - b.order)
+}
+
+export function adaptMapMusicList(rawList: any[]): MapMusicSummary[] {
+  if (!Array.isArray(rawList)) return []
+  return rawList
+    .filter((item) => Number(item?.WemCount ?? 0) > 0)
+    .map((item) => ({
+      levelId: String(item?.LevelId ?? ''),
+      levelName: String(item?.LevelName ?? item?.LevelId ?? ''),
+      wemCount: Number(item?.WemCount ?? 0),
+    }))
+    .filter((item) => item.levelId !== '')
+}
+
+export function adaptMapMusicDetail(
+  raw: any,
+  item: any | null,
+  itemI18nMap: Record<string, string>,
+  translateMode: (mode: string) => string,
+): MapMusicDetail {
+  const levelId = String(raw?.LevelId ?? '')
+  const levelName = String(raw?.LevelName ?? levelId)
+  const spaceshipRaw = raw?.SpaceshipMusic
+  let spaceship: MapMusicTrack | null = null
+  if (spaceshipRaw && spaceshipRaw.WemId != null) {
+    const itemName = item ? resolveI18n(item.name, itemI18nMap) : ''
+    const name = itemName || String(spaceshipRaw.Name ?? spaceshipRaw.ItemId ?? spaceshipRaw.WemId)
+    const wemId = Number(spaceshipRaw.WemId)
+    spaceship = {
+      id: `map:${levelId}:spaceship:${wemId}`,
+      wemId,
+      name,
+      duration: Number(spaceshipRaw.Duration ?? 0),
+      iconUrl: getSpriteUrl(`itemicon/${item?.iconId ?? 'item_spaceship_music'}`),
+      iconType: 'spaceship',
+    }
+  }
+  const rawModes: any[] = Array.isArray(raw?.Modes) ? raw.Modes : []
+  const modes: MapMusicMode[] = rawModes
+    .map((modeRaw: any): MapMusicMode => {
+      const mode = String(modeRaw?.Mode ?? '')
+      const label = translateMode(mode)
+      const wemIds: any[] = Array.isArray(modeRaw?.AllWemIds) ? modeRaw.AllWemIds : []
+      const tracks = wemIds.map((wemIdRaw): MapMusicTrack => {
+        const wemId = Number(wemIdRaw)
+        return {
+          id: `map:${levelId}:${mode}:${wemId}`,
+          wemId,
+          name: `${label} #${wemId}`,
+          duration: 0,
+          iconUrl: '',
+          iconType: 'mode',
+        }
+      })
+      return { mode, label, tracks }
+    })
+    .filter((mode) => mode.mode !== '' && mode.tracks.length > 0)
+  return { levelId, levelName, spaceship, modes }
 }
 

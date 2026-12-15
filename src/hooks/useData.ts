@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { fetchTableAll, fetchTableDictAll, fetchI18nLocales, fetchI18nSearch, fetchI18nText, fetchTableEntry, fetchTableDictEntry, fetchMissionList, fetchMissionDetail, fetchMissionBrief, fetchJsonDataRaw } from '../lib/api'
+import { fetchTableAll, fetchTableDictAll, fetchI18nLocales, fetchI18nSearch, fetchI18nText, fetchTableEntry, fetchTableDictEntry, fetchMissionList, fetchMissionDetail, fetchMissionBrief, fetchJsonDataRaw, fetchMapMusicList, fetchMapMusicDetail } from '../lib/api'
 import { getCachedData, initCache } from '../lib/cache'
 import { useLocale } from '../lib/locale'
 import { useI18n } from '../i18n'
 import { searchArchive, enrichResults } from '../lib/search'
 import type { SearchArchiveOptions, LightweightResult } from '../lib/search'
-import type { Operator, OperatorDetailData, CharacterAttributeSet, BreakCostNode, TalentNode, WeaponRecommendation, SkillGroup, SkillCondition, SkillPatchData, SkillLevelUpCost, FactorySkill, PotentialLevel, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, Race, RaceMember, Faction, FactionMember, UseArchiveSearchResult, SearchResult, SearchEntity, EquipDetail, EnhanceMaterialGroup, EnhanceMaterialItem, Activity, StoryRecapScene, StoryRecapChapter, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, PrtsItemDetail, BakerChat, BakerTopic, MissionRuntime, MusicAlbum } from '../lib/types'
-import { adaptOperator, adaptWeapon, adaptEnemy, adaptItem, adaptEquip, adaptSuit, adaptEquipFormula, adaptGem, adaptDocument, adaptArea, adaptActivity, resolveI18n, resolveRuntimeText, ASSET_BASE, adaptRecapScene, adaptRecapFallbackScene, buildRecapChaptersFromMissions, buildMissionNameMapFromBrief, resolveLevelMapId, adaptPrtsCategory, adaptPrtsVolume, adaptPrtsItem, adaptBakerChat, adaptMissionRuntime, extractMissionIds, buildDialogLines, adaptMusicAlbums } from '../lib/adapter'
+import type { Operator, OperatorDetailData, CharacterAttributeSet, BreakCostNode, TalentNode, WeaponRecommendation, SkillGroup, SkillCondition, SkillPatchData, SkillLevelUpCost, FactorySkill, PotentialLevel, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, Race, RaceMember, Faction, FactionMember, UseArchiveSearchResult, SearchResult, SearchEntity, EquipDetail, EnhanceMaterialGroup, EnhanceMaterialItem, Activity, StoryRecapScene, StoryRecapChapter, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, PrtsItemDetail, BakerChat, BakerTopic, MissionRuntime, MusicAlbum, MapMusicSummary, MapMusicDetail } from '../lib/types'
+import { adaptOperator, adaptWeapon, adaptEnemy, adaptItem, adaptEquip, adaptSuit, adaptEquipFormula, adaptGem, adaptDocument, adaptArea, adaptActivity, resolveI18n, resolveRuntimeText, ASSET_BASE, adaptRecapScene, adaptRecapFallbackScene, buildRecapChaptersFromMissions, buildMissionNameMapFromBrief, resolveLevelMapId, adaptPrtsCategory, adaptPrtsVolume, adaptPrtsItem, adaptBakerChat, adaptMissionRuntime, extractMissionIds, buildDialogLines, adaptMusicAlbums, adaptMapMusicList, adaptMapMusicDetail } from '../lib/adapter'
 import type { ActivityStageDetail, EnemySummary, DungeonDetail, StageDetailContext } from '../lib/missionConditionNames'
 import { buildEnemySummary, buildDungeonDetail, buildStageDetail } from '../lib/missionConditionNames'
 import { formatBlackboard } from '../lib/formatText'
@@ -1783,6 +1783,49 @@ export function useMusicAlbums(): UseDataResult<MusicAlbum[]> {
     })
     return adaptMusicAlbums(albumRaw, albumMusicRaw, musicRaw, albumI18n, itemMap, itemI18n)
   }, [locale])
+}
+
+const MAP_MUSIC_MODE_KEYS: Record<string, string> = {
+  exploring: 'musicPlayer.modeExploring',
+  combat: 'musicPlayer.modeCombat',
+  boss: 'musicPlayer.modeBoss',
+  factory: 'musicPlayer.modeFactory',
+  custom: 'musicPlayer.modeCustom',
+}
+
+export function useMapMusicList(): UseDataResult<MapMusicSummary[]> {
+  const { locale } = useLocale()
+  return useData(async () => {
+    const raw = await getCachedData<any[]>('MapMusicList', () => fetchMapMusicList(locale), locale)
+    return adaptMapMusicList(raw)
+  }, [locale])
+}
+
+export function useMapMusicDetail(levelId: string): UseDataResult<MapMusicDetail> {
+  const { locale } = useLocale()
+  const { t } = useI18n()
+  return useData(async () => {
+    const raw = await getCachedData<any>(`MapMusicDetail_${locale}`, () => fetchMapMusicDetail(levelId, locale), levelId)
+    const itemId: string | undefined = raw?.SpaceshipMusic?.ItemId
+    let item: any = null
+    let itemI18n: Record<string, string> = {}
+    if (itemId) {
+      try {
+        ;[item, itemI18n] = await Promise.all([
+          getCachedData<any>('ItemTable', () => fetchTableEntry('ItemTable', itemId), itemId),
+          getCachedData<Record<string, string>>(`I18nDict_${locale}_ItemTable`, () => fetchTableDictEntry('ItemTable', itemId, locale), itemId),
+        ])
+      } catch {
+        item = null
+        itemI18n = {}
+      }
+    }
+    return adaptMapMusicDetail(raw, item, itemI18n, (mode) => {
+      const key = MAP_MUSIC_MODE_KEYS[mode]
+      if (key) return t(key)
+      return mode ? mode.charAt(0).toUpperCase() + mode.slice(1) : ''
+    })
+  }, [levelId, locale, t])
 }
 
 // ---------- Map ----------

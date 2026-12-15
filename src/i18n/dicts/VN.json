@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "Đang tải tóm tắt nhiệm vụ…",
     "fetchingTableIndex": "Đang tải chỉ mục…",
     "fetchingText": "Đang tải văn bản…",
-    "fetchingVersion": "Đang tải thông tin phiên bản…"
+    "fetchingVersion": "Đang tải thông tin phiên bản…",
+    "fetchingMapMusic": "Đang tải âm thanh bản đồ…",
+    "fetchingMapMusicDetail": "Đang tải chi tiết âm thanh bản đồ…"
   },
   "equipment": {
     "sortByRarity": "Sắp xếp theo độ hiếm",
@@ -491,7 +493,6 @@
     "title": "Trình phát nhạc",
     "play": "Phát",
     "pause": "Tạm dừng",
-    "playlists": "Danh sách phát",
     "previous": "Bài trước",
     "modeLoop": "Lặp lại danh sách",
     "modeShuffle": "Phát ngẫu nhiên",
@@ -501,7 +502,15 @@
     "unavailable": "Âm thanh tạm thời không khả dụng",
     "voice": "Giọng cốt truyện",
     "clear": "Xóa hết",
-    "empty": "Chưa có nội dung phát"
+    "empty": "Chưa có nội dung phát",
+    "albums": "Danh sách album",
+    "mapAudio": "Âm thanh bản đồ",
+    "spaceshipMusic": "Nhạc phi thuyền",
+    "modeExploring": "Khám phá",
+    "modeCombat": "Chiến đấu",
+    "modeBoss": "Thủ lĩnh",
+    "modeFactory": "Nhà máy",
+    "modeCustom": "Tùy chỉnh"
   },
   "map": {
     "groupOther": "Khu vực khác",

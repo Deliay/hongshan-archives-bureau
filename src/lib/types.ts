@@ -595,3 +595,31 @@ export interface MusicAlbum {
   tracks: MusicTrack[]
 }
 
+export interface MapMusicSummary {
+  levelId: string
+  levelName: string
+  wemCount: number
+}
+
+export interface MapMusicTrack {
+  id: string
+  wemId: number
+  name: string
+  duration: number
+  iconUrl: string
+  iconType: 'spaceship' | 'mode'
+}
+
+export interface MapMusicMode {
+  mode: string
+  label: string
+  tracks: MapMusicTrack[]
+}
+
+export interface MapMusicDetail {
+  levelId: string
+  levelName: string
+  spaceship: MapMusicTrack | null
+  modes: MapMusicMode[]
+}
+

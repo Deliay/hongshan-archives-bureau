@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "正在调阅任务摘要…",
     "fetchingTableIndex": "正在加载索引…",
     "fetchingText": "正在获取文本…",
-    "fetchingVersion": "正在获取版本信息…"
+    "fetchingVersion": "正在获取版本信息…",
+    "fetchingMapMusic": "正在加载地图音频…",
+    "fetchingMapMusicDetail": "正在加载地图音频详情…"
   },
   "equipment": {
     "sortByRarity": "按稀有度排序",
@@ -491,7 +493,6 @@
     "title": "音乐播放",
     "play": "播放",
     "pause": "暂停",
-    "playlists": "播放列表",
     "previous": "上一首",
     "modeLoop": "列表循环",
     "modeShuffle": "列表随机",
@@ -501,7 +502,15 @@
     "unavailable": "音频暂不可用",
     "voice": "剧情语音",
     "clear": "清空",
-    "empty": "暂无播放内容"
+    "empty": "暂无播放内容",
+    "albums": "专辑列表",
+    "mapAudio": "地图音频",
+    "spaceshipMusic": "飞船音乐",
+    "modeExploring": "探索",
+    "modeCombat": "战斗",
+    "modeBoss": "首领",
+    "modeFactory": "基建",
+    "modeCustom": "自定义"
   },
   "map": {
     "groupOther": "其他区域",

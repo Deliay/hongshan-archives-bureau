@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n'
 import { useMusicPlayer, playAt, clearQueue } from '../../lib/musicPlayer'
+import { ModeIcon } from './MusicIcons'
 
 interface QueueListProps {
   onItemClick?: () => void
@@ -49,7 +50,9 @@ export default function QueueList({ onItemClick }: QueueListProps) {
                   <span className={`w-4 shrink-0 text-right text-[10px] font-mono ${isCurrent ? 'text-archive-gold' : 'text-archive-lead'}`}>
                     {idx + 1}
                   </span>
-                  {item.iconUrl ? (
+                  {item.iconType === 'mode' ? (
+                    <ModeIcon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-archive-gold' : 'text-archive-bronze'}`} />
+                  ) : item.iconUrl ? (
                     <img src={item.iconUrl} alt="" className="w-4 h-4 rounded object-contain shrink-0" />
                   ) : (
                     <MicIcon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-archive-gold' : 'text-archive-lead'}`} />

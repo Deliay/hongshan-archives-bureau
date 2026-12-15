@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "Memuat ringkasan misi…",
     "fetchingTableIndex": "Memuat indeks…",
     "fetchingText": "Mengambil teks…",
-    "fetchingVersion": "Mengambil info versi…"
+    "fetchingVersion": "Mengambil info versi…",
+    "fetchingMapMusic": "Memuat audio peta…",
+    "fetchingMapMusicDetail": "Memuat detail audio peta…"
   },
   "equipment": {
     "sortByRarity": "Urutkan berdasarkan Kelangkaan",
@@ -491,7 +493,6 @@
     "title": "Pemutar musik",
     "play": "Putar",
     "pause": "Jeda",
-    "playlists": "Daftar putar",
     "previous": "Sebelumnya",
     "modeLoop": "Ulangi semua",
     "modeShuffle": "Putar acak",
@@ -501,7 +502,15 @@
     "unavailable": "Audio tidak tersedia",
     "voice": "Suara cerita",
     "clear": "Kosongkan",
-    "empty": "Tidak ada yang diputar"
+    "empty": "Tidak ada yang diputar",
+    "albums": "Daftar album",
+    "mapAudio": "Audio peta",
+    "spaceshipMusic": "Musik pesawat",
+    "modeExploring": "Eksplorasi",
+    "modeCombat": "Pertempuran",
+    "modeBoss": "Bos",
+    "modeFactory": "Pabrik",
+    "modeCustom": "Kustom"
   },
   "map": {
     "groupOther": "Wilayah lain",

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { adaptEquip, adaptSuit, adaptEquipFormula, adaptOperator, adaptMusicAlbums } from '../adapter'
+import { adaptEquip, adaptSuit, adaptEquipFormula, adaptOperator, adaptMusicAlbums, adaptMapMusicList, adaptMapMusicDetail } from '../adapter'
 
 describe('adaptEquip', () => {
   const mockItemRaw: Record<string, any> = {
@@ -316,5 +316,71 @@ describe('adaptMusicAlbums', () => {
     )
     expect(result[0].tracks[0].name).toBe('m1')
     expect(result[0].name).toBe('a')
+  })
+})
+
+describe('adaptMapMusicList', () => {
+  it('只保留 WemCount > 0 的地图并规范化字段', () => {
+    const result = adaptMapMusicList([
+      { LevelId: 'empty', LevelName: '空', WemCount: 0 },
+      { LevelId: 'base01_lv001', LevelName: '帝江号', WemCount: 20 },
+      { LevelId: 'no_name', LevelName: null, WemCount: 3 },
+    ])
+    expect(result).toEqual([
+      { levelId: 'base01_lv001', levelName: '帝江号', wemCount: 20 },
+      { levelId: 'no_name', levelName: 'no_name', wemCount: 3 },
+    ])
+  })
+
+  it('非数组输入返回空数组', () => {
+    expect(adaptMapMusicList(null as any)).toEqual([])
+  })
+})
+
+describe('adaptMapMusicDetail', () => {
+  const MODE_LABELS: Record<string, string> = { exploring: '探索', combat: '战斗', unknown: 'Unknown' }
+  const translateMode = (mode: string) => MODE_LABELS[mode] ?? mode
+
+  it('解析 SpaceshipMusic（名称取 ItemTable i18n）与 modes 曲目', () => {
+    const raw = {
+      LevelId: 'base01_lv001',
+      LevelName: '帝江号',
+      SpaceshipMusic: { ItemId: 'item_music_fac_dijiang', Name: 'fallback', Duration: 122, WemId: 925010261 },
+      Modes: [
+        { Mode: 'exploring', AllWemIds: [155524843, 925010261] },
+        { Mode: 'combat', AllWemIds: [134571223] },
+        { Mode: 'empty_mode', AllWemIds: [] },
+      ],
+    }
+    const item = { name: { id: '5977117450504593849', text: '' }, iconId: 'item_spaceship_music' }
+    const result = adaptMapMusicDetail(raw, item, { '5977117450504593849': '空天视线' }, translateMode)
+    expect(result.levelId).toBe('base01_lv001')
+    expect(result.levelName).toBe('帝江号')
+    expect(result.spaceship).toEqual({
+      id: 'map:base01_lv001:spaceship:925010261',
+      wemId: 925010261,
+      name: '空天视线',
+      duration: 122,
+      iconUrl: expect.stringContaining('itemicon/item_spaceship_music.png'),
+      iconType: 'spaceship',
+    })
+    expect(result.modes).toHaveLength(2)
+    expect(result.modes[0].mode).toBe('exploring')
+    expect(result.modes[0].label).toBe('探索')
+    expect(result.modes[0].tracks.map(t => t.name)).toEqual(['探索 #155524843', '探索 #925010261'])
+    expect(result.modes[0].tracks[0].iconType).toBe('mode')
+    expect(result.modes[1].tracks[0].name).toBe('战斗 #134571223')
+  })
+
+  it('ItemTable 缺失时 SpaceshipMusic 名称回退到接口 Name', () => {
+    const raw = {
+      LevelId: 'lv',
+      LevelName: 'LV',
+      SpaceshipMusic: { ItemId: 'x', Name: '接口名称', Duration: 10, WemId: 1 },
+      Modes: null,
+    }
+    const result = adaptMapMusicDetail(raw, null, {}, translateMode)
+    expect(result.spaceship?.name).toBe('接口名称')
+    expect(result.modes).toEqual([])
   })
 })

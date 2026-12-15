@@ -17,6 +17,10 @@ export function getMusicUrl(itemId: string): string {
   return `${getApiBase()}/audios/music/spaceship/${itemId}`
 }
 
+export function getMapMusicUrl(wemId: number | string): string {
+  return `${getApiBase()}/audios/pck/wem/${wemId}/mp3`
+}
+
 const audioHeadCache = new Map<string, Promise<boolean>>()
 
 export function checkAudioUrl(url: string): Promise<boolean> {

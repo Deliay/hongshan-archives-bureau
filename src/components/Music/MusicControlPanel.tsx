@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useMusicPlayer, togglePlay, playNext, playPrev, cyclePlayMode, type PlayMode } from '../../lib/musicPlayer'
 import QueueList from './QueueList'
+import { ModeIcon } from './MusicIcons'
 
 interface MusicControlPanelProps {
   onNavigate?: () => void
@@ -97,7 +98,9 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
         ) : (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              {current.iconUrl ? (
+              {current.iconType === 'mode' ? (
+                <ModeIcon className="w-4 h-4 shrink-0 text-archive-bronze" />
+              ) : current.iconUrl ? (
                 <img src={current.iconUrl} alt="" className="w-6 h-6 rounded shrink-0 object-contain" />
               ) : (
                 <svg className="w-4 h-4 shrink-0 text-archive-gold" viewBox="0 0 24 24" fill="currentColor">
