@@ -540,5 +540,9 @@
       "tierSwitch": "Passaggio tra livelli",
       "staticImage": "Immagine di stato"
     }
+  },
+  "source": {
+    "label": "Fonte dati",
+    "auto": "Automatico (più veloce)"
   }
 }

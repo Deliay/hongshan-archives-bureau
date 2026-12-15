@@ -43,6 +43,23 @@ scripts/               构建与数据处理脚本
 
 封装函数：`fetchTableAll`、`fetchTableEntry`、`fetchTableDictAll`、`fetchI18nLocales`、`fetchI18nSearch`、`fetchI18nText`。
 
+### 源站与路由
+
+数据与资源分布在多个源站，由 `src/lib/cdn.ts` 统一管理。源站分两类：
+
+- **镜像**：`cn` / `cn2` / `cn3` / `endfield-assets`，提供全部接口。
+- **直连**：`https://ef-direct.edge.fffdan.com`，提供 table / i18n / audio / bundle / version，**不提供 `/vfs/JsonData`**。
+
+请求按用途分两条基地址：
+
+| 基地址 | 获取方式 | 覆盖接口 |
+|--------|----------|----------|
+| 资源基地址 | `getApiBase()`（`adapter.ts` 的 `ASSET_BASE` 同源） | `/table/**`、`/i18n/**`、`/audios/**`、`/vfs/Bundle/**`、`/version` |
+| JSON 基地址 | `getJsonApiBase()` | `/vfs/JsonData/**`（任务、地图） |
+
+源站选择存在 localStorage 的 `cdn:source`，默认 `auto`：资源基地址在全部源站中取最快、JSON 基地址只在镜像中取最快；手动选中直连时 JSON 仍走镜像自动选路；手动选中镜像时两者都用该镜像。新增接口时必须确认直连源站是否支持，不支持则走 JSON 基地址。
+
+
 ### 64 位整数处理
 
 游戏数据中存在超过 `Number.MAX_SAFE_INTEGER` 的 ID。`api.ts` 中的 `safeParse` 在 `JSON.parse` 前对 17 位及以上数字加引号，使其以字符串形式存在。查找 i18n 字典时必须使用 `String(field.id)`。

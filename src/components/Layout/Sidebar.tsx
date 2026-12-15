@@ -6,6 +6,7 @@ import { useI18nLocales } from '../../hooks/useData'
 import { ArchiveSeal } from '../ui/ArchiveSeal'
 import MusicControlPanel from '../Music/MusicControlPanel'
 import { getAssetBase } from '../../lib/adapter'
+import { SOURCE_AUTO, SOURCE_LIST, getSource, setSource, sourceLabel } from '../../lib/cdn'
 
 type NavLink = {
   label: string
@@ -86,9 +87,18 @@ export default function Sidebar() {
   const { data: locales } = useI18nLocales()
   const [open, setOpen] = useState(false)
   const [localeOpen, setLocaleOpen] = useState(false)
+  const [sourceOpen, setSourceOpen] = useState(false)
+  const [source, setSourceState] = useState(getSource)
   const { t } = useI18n()
   const navGroups = useNavGroups()
   const languageIconUrl = `${getAssetBase()}/assets/beyond/dynamicassets/gameplay/ui/sprites/settings/icon_settings_language.png`
+  const sourceText = source === SOURCE_AUTO ? t('source.auto') : sourceLabel(source)
+
+  const changeSource = (next: string) => {
+    setSourceOpen(false)
+    setSourceState(next)
+    void setSource(next)
+  }
 
   return (
     <>
@@ -153,7 +163,35 @@ export default function Sidebar() {
         <div className="p-3 pt-0 relative">
           <button
             type="button"
-            onClick={() => setLocaleOpen(v => !v)}
+            onClick={() => { setSourceOpen(v => !v); setLocaleOpen(false) }}
+            className="w-full px-3 py-1.5 rounded text-sm text-archive-dust hover:text-archive-ivory border border-archive-border hover:border-archive-lead transition-colors text-left flex items-center justify-between gap-2"
+          >
+            <span className="text-xs tracking-wider text-archive-lead">{t('source.label')}</span>
+            <span className="truncate">{sourceText}</span>
+          </button>
+          {sourceOpen && (
+            <div className="absolute bottom-full left-3 right-3 mb-1 py-1 rounded border border-archive-border bg-archive-file shadow-lg max-h-64 overflow-y-auto">
+              {SOURCE_LIST.map((s) => (
+                <button
+                  type="button"
+                  key={s}
+                  onClick={() => changeSource(s)}
+                  className={`w-full px-3 py-1.5 text-sm text-left transition-colors ${
+                    s === source
+                      ? 'text-archive-gold bg-archive-gold/10'
+                      : 'text-archive-dust hover:text-archive-ivory hover:bg-archive-border'
+                  }`}
+                >
+                  {s === SOURCE_AUTO ? t('source.auto') : sourceLabel(s)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="p-3 pt-0 relative">
+          <button
+            type="button"
+            onClick={() => { setLocaleOpen(v => !v); setSourceOpen(false) }}
             className="w-full px-3 py-1.5 rounded text-sm text-archive-dust hover:text-archive-ivory border border-archive-border hover:border-archive-lead transition-colors text-left flex items-center gap-2"
           >
             <img

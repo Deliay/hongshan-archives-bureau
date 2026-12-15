@@ -1,29 +1,54 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { resolveCdnBase, invalidateCdn, getCdnBase, onCdnChange, CDN_LIST, resetCdnForTest } from '../cdn'
+import {
+  resolveCdnBase,
+  invalidateCdn,
+  getCdnBase,
+  getJsonCdnBase,
+  getSource,
+  getSourceState,
+  onCdnChange,
+  setSource,
+  sourceLabel,
+  CDN_LIST,
+  DIRECT_BASE,
+  MIRROR_LIST,
+  SOURCE_AUTO,
+  resetCdnForTest,
+} from '../cdn'
+
+function delayFor(delays: number[]) {
+  return async (url: string) => {
+    const nodeIndex = CDN_LIST.findIndex((n) => url.startsWith(n))
+    const delay = delays[nodeIndex] ?? 100
+    await new Promise((r) => setTimeout(r, delay))
+    return { ok: true, text: async () => '1.0.0' }
+  }
+}
 
 describe('cdn', () => {
   const fetchMock = vi.fn()
-  const localStorageMock = (() => {
-    let store: Record<string, string> = {}
-    return {
-      getItem: vi.fn((key: string) => store[key] ?? null),
-      setItem: vi.fn((key: string, value: string) => { store[key] = value }),
-      removeItem: vi.fn((key: string) => { delete store[key] }),
-      clear: vi.fn(() => { store = {} }),
-      get length() { return Object.keys(store).length },
-      key: vi.fn((index: number) => Object.keys(store)[index] ?? null),
-    }
-  })()
+  let store: Record<string, string> = {}
+  const localStorageMock = {
+    getItem: vi.fn((key: string): string | null => store[key] ?? null),
+    setItem: vi.fn((key: string, value: string): void => { store[key] = value }),
+    removeItem: vi.fn((key: string): void => { delete store[key] }),
+    clear: vi.fn((): void => { store = {} }),
+    get length() { return Object.keys(store).length },
+    key: vi.fn((index: number): string | null => Object.keys(store)[index] ?? null),
+  }
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     vi.stubGlobal('localStorage', localStorageMock)
     vi.stubGlobal('performance', { now: vi.fn(() => Date.now()) })
     fetchMock.mockReset()
-    localStorageMock.clear()
-    localStorageMock.getItem.mockClear()
-    localStorageMock.setItem.mockClear()
-    localStorageMock.removeItem.mockClear()
+    store = {}
+    localStorageMock.getItem.mockReset()
+    localStorageMock.getItem.mockImplementation((key: string): string | null => store[key] ?? null)
+    localStorageMock.setItem.mockReset()
+    localStorageMock.setItem.mockImplementation((key: string, value: string): void => { store[key] = value })
+    localStorageMock.removeItem.mockReset()
+    localStorageMock.removeItem.mockImplementation((key: string): void => { delete store[key] })
     resetCdnForTest()
   })
 
@@ -32,88 +57,110 @@ describe('cdn', () => {
   })
 
   describe('resolveCdnBase', () => {
-    it('should select fastest node when no memory', async () => {
-      const delays = [100, 50, 200]
-      fetchMock.mockImplementation(async (url: string) => {
-        const nodeIndex = CDN_LIST.findIndex((n) => url.startsWith(n))
-        const delay = delays[nodeIndex] ?? 100
-        await new Promise((r) => setTimeout(r, delay))
-        return { ok: true, text: async () => '1.0.0' }
+    it('should select fastest source when no memory', async () => {
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
+
+      const base = await resolveCdnBase()
+      expect(base).toBe(DIRECT_BASE)
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[1])
+      expect(getSource()).toBe(SOURCE_AUTO)
+    })
+
+    it('should never route json to the direct source', async () => {
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
+
+      await resolveCdnBase()
+      expect(getJsonCdnBase()).not.toBe(DIRECT_BASE)
+      expect(MIRROR_LIST).toContain(getJsonCdnBase())
+    })
+
+    it('should use remembered source state if valid', async () => {
+      localStorageMock.getItem.mockImplementation((key: string) => {
+        if (key !== 'cdn:selected') return null
+        return JSON.stringify({
+          source: SOURCE_AUTO,
+          edgeBase: MIRROR_LIST[2],
+          jsonBase: MIRROR_LIST[3],
+          expiresAt: Date.now() + 3600000,
+        })
       })
 
       const base = await resolveCdnBase()
-      expect(base).toBe(CDN_LIST[1])
-      expect(getCdnBase()).toBe(CDN_LIST[1])
-    })
-
-    it('should use remembered node if valid', async () => {
-      const remembered = CDN_LIST[2]
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({
-        base: remembered,
-        expiresAt: Date.now() + 3600000,
-      }))
-
-      const base = await resolveCdnBase()
-      expect(base).toBe(remembered)
+      expect(base).toBe(MIRROR_LIST[2])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[3])
       expect(fetchMock).not.toHaveBeenCalled()
     })
 
     it('should re-probe if memory expired', async () => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({
-        base: CDN_LIST[2],
-        expiresAt: Date.now() - 1000,
-      }))
+      localStorageMock.getItem.mockImplementation((key: string) => {
+        if (key !== 'cdn:selected') return null
+        return JSON.stringify({
+          source: SOURCE_AUTO,
+          edgeBase: MIRROR_LIST[2],
+          jsonBase: MIRROR_LIST[2],
+          expiresAt: Date.now() - 1000,
+        })
+      })
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+      await resolveCdnBase()
+      expect(fetchMock).toHaveBeenCalled()
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+    })
+
+    it('should re-probe if memory has invalid edge base', async () => {
+      localStorageMock.getItem.mockImplementation((key: string) => {
+        if (key !== 'cdn:selected') return null
+        return JSON.stringify({
+          source: SOURCE_AUTO,
+          edgeBase: 'https://invalid.example.com',
+          jsonBase: MIRROR_LIST[0],
+          expiresAt: Date.now() + 3600000,
+        })
+      })
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
 
       await resolveCdnBase()
       expect(fetchMock).toHaveBeenCalled()
     })
 
-    it('should re-probe if memory has invalid base', async () => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({
-        base: 'https://invalid.example.com',
-        expiresAt: Date.now() + 3600000,
-      }))
-
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+    it('should re-probe if remembered state belongs to another source', async () => {
+      localStorageMock.getItem.mockImplementation((key: string) => {
+        if (key !== 'cdn:selected') return null
+        return JSON.stringify({
+          source: DIRECT_BASE,
+          edgeBase: MIRROR_LIST[0],
+          jsonBase: MIRROR_LIST[0],
+          expiresAt: Date.now() + 3600000,
+        })
+      })
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
 
       await resolveCdnBase()
       expect(fetchMock).toHaveBeenCalled()
     })
 
-    it('should fallback to default if all nodes fail', async () => {
+    it('should fallback to default if all sources fail', async () => {
       fetchMock.mockRejectedValue(new Error('network error'))
 
       const base = await resolveCdnBase()
-      expect(base).toBe(CDN_LIST[0])
+      expect(base).toBe(MIRROR_LIST[0])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
     })
 
     it('should handle localStorage errors gracefully', async () => {
       localStorageMock.setItem.mockImplementation(() => {
         throw new Error('quota exceeded')
       })
-
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
       const base = await resolveCdnBase()
-      expect(base).toBe(CDN_LIST[0])
+      expect(base).toBe(DIRECT_BASE)
     })
 
     it('should only probe once for concurrent calls', async () => {
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
       const [, , p3] = await Promise.all([
         resolveCdnBase(),
@@ -121,17 +168,69 @@ describe('cdn', () => {
         resolveCdnBase(),
       ])
 
-      expect(p3).toBe(CDN_LIST[0])
-      expect(fetchMock).toHaveBeenCalledTimes(3)
+      expect(p3).toBe(DIRECT_BASE)
+      expect(fetchMock).toHaveBeenCalledTimes(CDN_LIST.length)
+    })
+  })
+
+  describe('setSource', () => {
+    it('should pin the direct source for edge requests and probe only mirrors for json', async () => {
+      fetchMock.mockImplementation(delayFor([300, 20, 100, 200, 10]))
+
+      const base = await setSource(DIRECT_BASE)
+      expect(base).toBe(DIRECT_BASE)
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[1])
+      expect(fetchMock).toHaveBeenCalledTimes(MIRROR_LIST.length)
+    })
+
+    it('should pin a mirror for both edge and json without probing', async () => {
+      const base = await setSource(MIRROR_LIST[2])
+      expect(base).toBe(MIRROR_LIST[2])
+      expect(getCdnBase()).toBe(MIRROR_LIST[2])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[2])
+      expect(getSource()).toBe(MIRROR_LIST[2])
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('should fallback to auto for unknown source', async () => {
+      fetchMock.mockImplementation(delayFor([100, 20, 300, 400, 10]))
+
+      const base = await setSource('https://unknown.example.com')
+      expect(getSource()).toBe(SOURCE_AUTO)
+      expect(base).toBe(DIRECT_BASE)
+    })
+
+    it('should clear memory and persist the choice', async () => {
+      await setSource(MIRROR_LIST[0])
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('cdn:source', MIRROR_LIST[0])
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('cdn:selected')
+    })
+
+    it('should reuse the remembered state of the same source', async () => {
+      await setSource(DIRECT_BASE)
+      const stored = localStorageMock.getItem('cdn:selected')
+      expect(stored).toBeTruthy()
+      expect(JSON.parse(stored as string).edgeBase).toBe(DIRECT_BASE)
+    })
+
+    it('should ignore an in-flight auto resolution superseded by a manual choice', async () => {
+      fetchMock.mockImplementation(delayFor([50, 50, 50, 50, 300]))
+      const pending = resolveCdnBase()
+
+      fetchMock.mockImplementation(delayFor([10, 10, 10, 10, 10]))
+      await setSource(DIRECT_BASE)
+      await pending
+
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
+      expect(getSource()).toBe(DIRECT_BASE)
     })
   })
 
   describe('invalidateCdn', () => {
     it('should clear memory and re-probe', async () => {
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
 
       await resolveCdnBase()
       fetchMock.mockClear()
@@ -141,33 +240,81 @@ describe('cdn', () => {
       expect(fetchMock).toHaveBeenCalled()
     })
 
-    it('should exclude specified node', async () => {
-      const delays = [100, 50, 200]
-      fetchMock.mockImplementation(async (url: string) => {
-        const nodeIndex = CDN_LIST.findIndex((n) => url.startsWith(n))
-        const delay = delays[nodeIndex] ?? 100
-        await new Promise((r) => setTimeout(r, delay))
-        return { ok: true, text: async () => '1.0.0' }
-      })
+    it('should exclude specified source', async () => {
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
-      invalidateCdn(CDN_LIST[1])
+      invalidateCdn(DIRECT_BASE)
       const base = await resolveCdnBase()
-      expect(base).not.toBe(CDN_LIST[1])
+      expect(base).not.toBe(DIRECT_BASE)
+      expect(base).toBe(MIRROR_LIST[1])
+    })
+
+    it('should not switch away from a manually pinned source', async () => {
+      await setSource(MIRROR_LIST[0])
+      fetchMock.mockClear()
+
+      invalidateCdn(MIRROR_LIST[0])
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(getCdnBase()).toBe(MIRROR_LIST[0])
+    })
+
+    it('should re-probe mirrors for json failures when pinned to the direct source', async () => {
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
+      await setSource(DIRECT_BASE)
+      fetchMock.mockClear()
+
+      invalidateCdn(MIRROR_LIST[1], 'json')
+      await resolveCdnBase()
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
+    })
+
+    it('should keep the edge source when only json is invalidated in auto mode', async () => {
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
+      await resolveCdnBase()
+      fetchMock.mockClear()
+
+      invalidateCdn(MIRROR_LIST[1], 'json')
+      await resolveCdnBase()
+
+      expect(getCdnBase()).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
+      expect(fetchMock).toHaveBeenCalledTimes(MIRROR_LIST.length)
     })
   })
 
   describe('onCdnChange', () => {
-    it('should notify listeners on change', async () => {
+    it('should notify listeners with the resolved state', async () => {
       const listener = vi.fn()
       onCdnChange(listener)
-
-      fetchMock.mockImplementation(async () => ({
-        ok: true,
-        text: async () => '1.0.0',
-      }))
+      fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
       await resolveCdnBase()
-      expect(listener).toHaveBeenCalledWith(CDN_LIST[0])
+      expect(listener).toHaveBeenCalledWith({
+        source: SOURCE_AUTO,
+        edgeBase: DIRECT_BASE,
+        jsonBase: MIRROR_LIST[1],
+      })
+    })
+  })
+
+  describe('sourceLabel', () => {
+    it('should expose a short label for known sources', () => {
+      expect(sourceLabel('https://cn.endfield.fffdan.com')).toBe('cn')
+      expect(sourceLabel('https://endfield-assets.fffdan.com')).toBe('endfield-assets')
+      expect(sourceLabel(DIRECT_BASE)).toBe('ef-direct')
+      expect(sourceLabel('https://unknown.example.com')).toBe('unknown.example.com')
+    })
+  })
+
+  describe('getSourceState', () => {
+    it('should expose the current state without leaking the internal object', async () => {
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
+      await resolveCdnBase()
+
+      const state = getSourceState()
+      state.edgeBase = 'https://mutated.example.com'
+      expect(getCdnBase()).not.toBe('https://mutated.example.com')
     })
   })
 })

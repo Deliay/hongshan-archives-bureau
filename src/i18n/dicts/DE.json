@@ -540,5 +540,9 @@
       "tierSwitch": "Ebenenübergang",
       "staticImage": "Zustandsbild"
     }
+  },
+  "source": {
+    "label": "Datenquelle",
+    "auto": "Automatisch (schnellster Knoten)"
   }
 }

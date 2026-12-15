@@ -1,29 +1,36 @@
 import { startLoading, completeLoading, failLoading } from '../components/Loading/tracker'
 import { getCachedData } from './cache'
-import { invalidateCdn, onCdnChange } from './cdn'
+import { invalidateCdn, onCdnChange, type SourceKind } from './cdn'
 
 let currentApiBase = 'https://endfield-assets.fffdan.com'
-let consecutiveFailures = 0
+let currentJsonApiBase = 'https://endfield-assets.fffdan.com'
+const consecutiveFailures: Record<SourceKind, number> = { edge: 0, json: 0 }
 const FAIL_THRESHOLD = 3
 
 export function getApiBase(): string {
   return currentApiBase
 }
 
-onCdnChange((base) => {
-  currentApiBase = base
-  consecutiveFailures = 0
+export function getJsonApiBase(): string {
+  return currentJsonApiBase
+}
+
+onCdnChange(({ edgeBase, jsonBase }) => {
+  currentApiBase = edgeBase
+  currentJsonApiBase = jsonBase
+  consecutiveFailures.edge = 0
+  consecutiveFailures.json = 0
 })
 
-function reportFetchResult(ok: boolean): void {
+function reportFetchResult(kind: SourceKind, ok: boolean): void {
   if (ok) {
-    consecutiveFailures = 0
+    consecutiveFailures[kind] = 0
     return
   }
-  consecutiveFailures += 1
-  if (consecutiveFailures >= FAIL_THRESHOLD) {
-    consecutiveFailures = 0
-    invalidateCdn(currentApiBase)
+  consecutiveFailures[kind] += 1
+  if (consecutiveFailures[kind] >= FAIL_THRESHOLD) {
+    consecutiveFailures[kind] = 0
+    invalidateCdn(kind === 'json' ? currentJsonApiBase : currentApiBase, kind)
   }
 }
 
@@ -54,6 +61,7 @@ async function trackFetch<T>(
   fn: () => Promise<T>,
   descriptionKey?: string,
   descriptionVars?: Record<string, string | number>,
+  kind: SourceKind = 'edge',
 ): Promise<T> {
   const key = generateLoadingKey()
 
@@ -63,11 +71,11 @@ async function trackFetch<T>(
       const result = await fn()
       completeLoading(key)
       retryHandlers.delete(key)
-      reportFetchResult(true)
+      reportFetchResult(kind, true)
       return result
     } catch (error) {
       failLoading(key, error instanceof Error ? error.message : String(error))
-      reportFetchResult(false)
+      reportFetchResult(kind, false)
       throw error
     }
   }
@@ -133,8 +141,8 @@ export async function fetchI18nText(locale: string, id: string): Promise<string>
 
 export async function fetchMissionList(): Promise<string[]> {
   return trackFetch('正在调阅 任务清单', () =>
-    fetchJson(`${getApiBase()}/vfs/JsonData/files/Data/Json/MissionRuntimeAsset`),
-    'api.fetchingMissionList')
+    fetchJson(`${getJsonApiBase()}/vfs/JsonData/files/Data/Json/MissionRuntimeAsset`),
+    'api.fetchingMissionList', undefined, 'json')
 }
 
 export async function fetchJsonDataRaw(
@@ -144,7 +152,7 @@ export async function fetchJsonDataRaw(
   descriptionVars?: Record<string, string | number>,
 ): Promise<any> {
   return trackFetch(description, () =>
-    fetchJson(`${getApiBase()}/vfs/JsonData/raw/${path}`), descriptionKey, descriptionVars)
+    fetchJson(`${getJsonApiBase()}/vfs/JsonData/raw/${path}`), descriptionKey, descriptionVars, 'json')
 }
 
 export async function fetchMissionDetail(missionId: string): Promise<any> {
@@ -158,8 +166,8 @@ export async function fetchMissionDetail(missionId: string): Promise<any> {
 
 export async function fetchMissionBrief(): Promise<any[]> {
   return trackFetch('正在调阅 任务摘要', () =>
-    fetchJson(`${getApiBase()}/vfs/JsonData/AllBrief/MissionRuntimeAsset`),
-    'api.fetchingMissionBrief')
+    fetchJson(`${getJsonApiBase()}/vfs/JsonData/AllBrief/MissionRuntimeAsset`),
+    'api.fetchingMissionBrief', undefined, 'json')
 }
 
 export async function fetchMapMusicList(locale: string = 'CN'): Promise<any[]> {

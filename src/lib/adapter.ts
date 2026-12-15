@@ -13,7 +13,7 @@ export function setAssetBase(base: string): void {
   ASSET_BASE = `${base}/vfs/Bundle/file`
 }
 
-onCdnChange(setAssetBase)
+onCdnChange(({ edgeBase }) => setAssetBase(edgeBase))
 
 export function getSpriteUrl(path: string): string {
   return `${ASSET_BASE}/assets/beyond/dynamicassets/gameplay/ui/sprites/${path}.png`

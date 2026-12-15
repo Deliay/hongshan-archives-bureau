@@ -540,5 +540,9 @@
       "tierSwitch": "Passage entre calques",
       "staticImage": "Image d'état"
     }
+  },
+  "source": {
+    "label": "Source de données",
+    "auto": "Automatique (le plus rapide)"
   }
 }

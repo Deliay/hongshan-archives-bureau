@@ -540,5 +540,9 @@
       "tierSwitch": "Passagem entre camadas",
       "staticImage": "Imagem de estado"
     }
+  },
+  "source": {
+    "label": "Fonte de dados",
+    "auto": "Automático (mais rápido)"
   }
 }
