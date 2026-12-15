@@ -510,7 +510,9 @@
     "modeCombat": "การต่อสู้",
     "modeBoss": "บอส",
     "modeFactory": "โรงงาน",
-    "modeCustom": "กำหนดเอง"
+    "modeCustom": "กำหนดเอง",
+    "playAll": "เล่นทั้งหมด",
+    "progress": "ความคืบหน้าการเล่น"
   },
   "map": {
     "groupOther": "ภูมิภาคอื่น",

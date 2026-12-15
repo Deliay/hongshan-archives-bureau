@@ -510,7 +510,9 @@
     "modeCombat": "Bataille",
     "modeBoss": "Patron",
     "modeFactory": "Usine",
-    "modeCustom": "Personnalisé"
+    "modeCustom": "Personnalisé",
+    "playAll": "Tout lire",
+    "progress": "Progression de la lecture"
   },
   "map": {
     "groupOther": "Autres régions",

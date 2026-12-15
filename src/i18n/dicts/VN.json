@@ -510,7 +510,9 @@
     "modeCombat": "Chiến đấu",
     "modeBoss": "Thủ lĩnh",
     "modeFactory": "Nhà máy",
-    "modeCustom": "Tùy chỉnh"
+    "modeCustom": "Tùy chỉnh",
+    "playAll": "Phát tất cả",
+    "progress": "Tiến trình phát"
   },
   "map": {
     "groupOther": "Khu vực khác",

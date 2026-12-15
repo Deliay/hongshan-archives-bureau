@@ -7726,5 +7726,37 @@
     "TH": "กำลังโหลดรายละเอียดเสียงแผนที่…",
     "ID": "Memuat detail audio peta…",
     "IT": "Caricamento dettagli audio mappa…"
+  },
+  "musicPlayer.playAll": {
+    "CN": "播放全部",
+    "TC": "播放全部",
+    "EN": "Play All",
+    "JP": "すべて再生",
+    "KR": "모두 재생",
+    "RU": "Воспроизвести всё",
+    "MX": "Reproducir todo",
+    "BR": "Reproduzir tudo",
+    "DE": "Alle abspielen",
+    "FR": "Tout lire",
+    "VN": "Phát tất cả",
+    "TH": "เล่นทั้งหมด",
+    "ID": "Putar semua",
+    "IT": "Riproduci tutto"
+  },
+  "musicPlayer.progress": {
+    "CN": "播放进度",
+    "TC": "播放進度",
+    "EN": "Playback progress",
+    "JP": "再生位置",
+    "KR": "재생 진행률",
+    "RU": "Прогресс воспроизведения",
+    "MX": "Progreso de reproducción",
+    "BR": "Progresso da reprodução",
+    "DE": "Wiedergabefortschritt",
+    "FR": "Progression de la lecture",
+    "VN": "Tiến trình phát",
+    "TH": "ความคืบหน้าการเล่น",
+    "ID": "Progres pemutaran",
+    "IT": "Avanzamento riproduzione"
   }
 }

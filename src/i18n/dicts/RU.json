@@ -510,7 +510,9 @@
     "modeCombat": "Бой",
     "modeBoss": "Босс",
     "modeFactory": "Производство",
-    "modeCustom": "Особое"
+    "modeCustom": "Особое",
+    "playAll": "Воспроизвести всё",
+    "progress": "Прогресс воспроизведения"
   },
   "map": {
     "groupOther": "Прочие регионы",

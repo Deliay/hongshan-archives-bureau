@@ -510,7 +510,9 @@
     "modeCombat": "전투",
     "modeBoss": "보스",
     "modeFactory": "기지",
-    "modeCustom": "사용자 지정"
+    "modeCustom": "사용자 지정",
+    "playAll": "모두 재생",
+    "progress": "재생 진행률"
   },
   "map": {
     "groupOther": "기타 지역",

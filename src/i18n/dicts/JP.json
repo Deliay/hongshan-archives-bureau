@@ -510,7 +510,9 @@
     "modeCombat": "戦闘",
     "modeBoss": "ボス",
     "modeFactory": "製造",
-    "modeCustom": "カスタム"
+    "modeCustom": "カスタム",
+    "playAll": "すべて再生",
+    "progress": "再生位置"
   },
   "map": {
     "groupOther": "その他の地域",

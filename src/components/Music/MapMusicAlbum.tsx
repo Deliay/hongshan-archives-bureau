@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { useMapMusicDetail } from '../../hooks/useData'
 import { getMapMusicUrl } from '../../lib/audio'
@@ -63,11 +63,45 @@ function MapTrackRow({
   )
 }
 
-function MapMusicDetailSections({ summary }: { summary: MapMusicSummary }) {
+function MapMusicDetailSections({
+  summary,
+  playAllToken,
+  onPlayAllHandled,
+}: {
+  summary: MapMusicSummary
+  playAllToken: number
+  onPlayAllHandled: () => void
+}) {
   const { t } = useI18n()
   const { data: detail, loading, error } = useMapMusicDetail(summary.levelId)
   const { queue, currentIndex, playing } = useMusicPlayer()
   const currentId = currentIndex >= 0 ? queue[currentIndex]?.id : null
+  const handledTokenRef = useRef(0)
+
+  useEffect(() => {
+    if (playAllToken === 0) {
+      handledTokenRef.current = 0
+      return
+    }
+    if (!detail || handledTokenRef.current === playAllToken) return
+    handledTokenRef.current = playAllToken
+    const levelName = detail.levelName || summary.levelName || summary.levelId
+    const items: MusicQueueItem[] = []
+    if (detail.spaceship) {
+      items.push(toQueueItem(detail.spaceship, `${levelName} · ${t('musicPlayer.spaceshipMusic')}`))
+    }
+    for (const mode of detail.modes) {
+      for (const track of mode.tracks) {
+        items.push(toQueueItem(track, `${levelName} · ${mode.label}`))
+      }
+    }
+    if (items.length > 0) appendAndPlay(items)
+    onPlayAllHandled()
+  }, [playAllToken, detail, summary, t, onPlayAllHandled])
+
+  useEffect(() => {
+    if (playAllToken !== 0 && !loading && error) onPlayAllHandled()
+  }, [playAllToken, loading, error, onPlayAllHandled])
 
   if (loading) {
     return <div className="p-4 text-xs text-archive-lead">{t('common.loadingArchive')}</div>
@@ -139,35 +173,59 @@ function MapMusicDetailBody({
 }
 
 export default function MapMusicAlbum({ summary }: { summary: MapMusicSummary }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
+  const [playAllToken, setPlayAllToken] = useState(0)
+  const onPlayAllHandled = useCallback(() => setPlayAllToken(0), [])
   const title = summary.levelName || summary.levelId
+  const handlePlayAll = () => {
+    setExpanded(true)
+    setPlayAllToken((prev) => prev + 1)
+  }
   return (
     <section className="rounded border border-archive-border bg-archive-file overflow-hidden">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((prev) => !prev)}
-        className="w-full flex items-center gap-4 p-4 text-left hover:bg-archive-border/20 transition-colors"
-      >
-        <svg
-          className={`w-4 h-4 shrink-0 text-archive-dust transition-transform ${expanded ? 'rotate-90' : ''}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      <div className="flex items-center gap-3 p-4">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+          className="flex items-center gap-4 min-w-0 flex-1 text-left"
         >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold text-archive-ivory truncate">{title}</h3>
-          <p className="text-xs text-archive-lead mt-0.5">
-            {summary.levelId === title ? summary.wemCount : `${summary.levelId} · ${summary.wemCount}`}
-          </p>
-        </div>
-      </button>
-      {expanded && <MapMusicDetailSections summary={summary} />}
+          <svg
+            className={`w-4 h-4 shrink-0 text-archive-dust transition-transform ${expanded ? 'rotate-90' : ''}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-bold text-archive-ivory truncate">{title}</h3>
+            <p className="text-xs text-archive-lead mt-0.5">
+              {summary.levelId === title ? summary.wemCount : `${summary.levelId} · ${summary.wemCount}`}
+            </p>
+          </div>
+        </button>
+        <button
+          type="button"
+          aria-label={t('musicPlayer.playAll')}
+          onClick={handlePlayAll}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-archive-border text-sm text-archive-gold hover:border-archive-gold hover:bg-archive-gold/10 transition-colors shrink-0"
+        >
+          <PlayIcon className="w-3 h-3" />
+          {t('musicPlayer.playAll')}
+        </button>
+      </div>
+      {expanded && (
+        <MapMusicDetailSections
+          summary={summary}
+          playAllToken={playAllToken}
+          onPlayAllHandled={onPlayAllHandled}
+        />
+      )}
     </section>
   )
 }

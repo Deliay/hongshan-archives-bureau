@@ -20,7 +20,7 @@ class MockAudio {
 }
 vi.stubGlobal('Audio', MockAudio)
 
-const { appendAndPlay, playQueue, playAt, clearQueue, playNext, playPrev, togglePlay, stopMusic, cyclePlayMode, getMusicPlayerSnapshot } = await import('../musicPlayer')
+const { appendAndPlay, playQueue, playAt, clearQueue, playNext, playPrev, togglePlay, seekMusic, stopMusic, cyclePlayMode, getMusicPlayerSnapshot } = await import('../musicPlayer')
 
 function track(id: string) {
   return { id, name: id, albumName: 'a', duration: 100, iconUrl: '' }
@@ -66,6 +66,19 @@ describe('musicPlayer store', () => {
     expect(getMusicPlayerSnapshot().currentIndex).toBe(0)
     playPrev()
     expect(getMusicPlayerSnapshot().currentIndex).toBe(0)
+  })
+
+  it('seekMusic 设置并夹取播放进度', () => {
+    appendAndPlay([track('m1')])
+    const audio = MockAudio.instances[0]
+    audio.duration = 100
+    seekMusic(30)
+    expect(audio.currentTime).toBe(30)
+    expect(getMusicPlayerSnapshot().currentTime).toBe(30)
+    seekMusic(200)
+    expect(audio.currentTime).toBe(100)
+    seekMusic(-5)
+    expect(audio.currentTime).toBe(0)
   })
 
   it('togglePlay 切换播放状态', () => {

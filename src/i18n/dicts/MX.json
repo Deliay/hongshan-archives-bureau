@@ -510,7 +510,9 @@
     "modeCombat": "Combate",
     "modeBoss": "Jefe",
     "modeFactory": "Fábrica",
-    "modeCustom": "Personalizado"
+    "modeCustom": "Personalizado",
+    "playAll": "Reproducir todo",
+    "progress": "Progreso de reproducción"
   },
   "map": {
     "groupOther": "Otras regiones",

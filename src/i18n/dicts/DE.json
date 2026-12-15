@@ -510,7 +510,9 @@
     "modeCombat": "Kampf",
     "modeBoss": "Endgegner",
     "modeFactory": "Fabrik",
-    "modeCustom": "Benutzerdefiniert"
+    "modeCustom": "Benutzerdefiniert",
+    "playAll": "Alle abspielen",
+    "progress": "Wiedergabefortschritt"
   },
   "map": {
     "groupOther": "Weitere Regionen",

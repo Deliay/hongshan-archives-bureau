@@ -510,7 +510,9 @@
     "modeCombat": "Pertempuran",
     "modeBoss": "Bos",
     "modeFactory": "Pabrik",
-    "modeCustom": "Kustom"
+    "modeCustom": "Kustom",
+    "playAll": "Putar semua",
+    "progress": "Progres pemutaran"
   },
   "map": {
     "groupOther": "Wilayah lain",

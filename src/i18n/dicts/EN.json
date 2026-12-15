@@ -510,7 +510,9 @@
     "modeCombat": "Combat",
     "modeBoss": "Boss",
     "modeFactory": "Factory",
-    "modeCustom": "Custom"
+    "modeCustom": "Custom",
+    "playAll": "Play All",
+    "progress": "Playback progress"
   },
   "map": {
     "groupOther": "Other Regions",
