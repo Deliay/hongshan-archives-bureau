@@ -5,7 +5,7 @@ import { useLocale } from '../lib/locale'
 import { useI18n } from '../i18n'
 import { searchArchive, enrichResults } from '../lib/search'
 import type { SearchArchiveOptions, LightweightResult } from '../lib/search'
-import type { Operator, OperatorDetailData, CharacterAttributeSet, BreakCostNode, TalentNode, WeaponRecommendation, SkillGroup, SkillCondition, SkillPatchData, SkillLevelUpCost, FactorySkill, PotentialLevel, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, Race, RaceMember, Faction, FactionMember, UseArchiveSearchResult, SearchResult, SearchEntity, EquipDetail, EnhanceMaterialGroup, EnhanceMaterialItem, Activity, StoryRecapScene, StoryRecapChapter, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, PrtsItemDetail, BakerChat, BakerTopic, MissionRuntime, MusicAlbum, MapMusicSummary, MapMusicDetail } from '../lib/types'
+import type { Operator, OperatorDetailData, CharacterAttributeSet, BreakCostNode, TalentNode, WeaponRecommendation, SkillGroup, SkillCondition, SkillPatchData, SkillLevelUpCost, FactorySkill, PotentialLevel, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, Race, RaceMember, Faction, FactionMember, UseArchiveSearchResult, SearchResult, SearchEntity, EquipDetail, EnhanceMaterialGroup, EnhanceMaterialItem, Activity, StoryRecapScene, StoryRecapChapter, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, PrtsItemDetail, BakerChat, BakerTopic, MissionRuntime, MusicAlbum, MapMusicSummary, MapMusicDetail, MusicTrackDetail } from '../lib/types'
 import { adaptOperator, adaptWeapon, adaptEnemy, adaptItem, adaptEquip, adaptSuit, adaptEquipFormula, adaptGem, adaptDocument, adaptArea, adaptActivity, resolveI18n, resolveRuntimeText, ASSET_BASE, adaptRecapScene, adaptRecapFallbackScene, buildRecapChaptersFromMissions, buildMissionNameMapFromBrief, resolveLevelMapId, adaptPrtsCategory, adaptPrtsVolume, adaptPrtsItem, adaptBakerChat, adaptMissionRuntime, extractMissionIds, buildDialogLines, adaptMusicAlbums, adaptMapMusicList, adaptMapMusicDetail } from '../lib/adapter'
 import type { ActivityStageDetail, EnemySummary, DungeonDetail, StageDetailContext } from '../lib/missionConditionNames'
 import { buildEnemySummary, buildDungeonDetail, buildStageDetail } from '../lib/missionConditionNames'
@@ -19,6 +19,7 @@ import { getFactoryRegion } from '../lib/factory/regions'
 import type { ResolveContext } from '../lib/baker'
 import { parseLevelMapConfig, adaptStaticElements, adaptPoiMarkers } from '../lib/map/mapConfig'
 import type { LevelMapConfig, MapMarker } from '../lib/map/mapConfig'
+import { getMapMusicUrl } from '../lib/audio'
 
 // AttributeType enum name → blackboard key (from TianShiTools Attributes.cs)
 const ATTRIBUTE_TYPE_MAP: Record<number, string> = {
@@ -1761,28 +1762,30 @@ export function useBakerDialog(chatId: string | null): UseDataResult<{
 
 // ---------- Music ----------
 
+async function loadMusicAlbums(locale: string): Promise<MusicAlbum[]> {
+  const [albumRaw, albumI18n, albumMusicRaw, musicRaw, itemI18n] = await Promise.all([
+    getCachedData<Record<string, any>>('SpaceshipAlbumTable', () => fetchTableAll('SpaceshipAlbumTable')),
+    getTableI18nDict('SpaceshipAlbumTable', locale),
+    getCachedData<Record<string, any>>('SpaceshipAlbumMusicTable', () => fetchTableAll('SpaceshipAlbumMusicTable')),
+    getCachedData<Record<string, any>>('SpaceshipMusicTable', () => fetchTableAll('SpaceshipMusicTable')),
+    getTableI18nDict('ItemTable', locale),
+  ])
+  const musicIds = [...new Set(Object.values(albumMusicRaw).flatMap((v: any) => (v.musicList ?? []) as string[]))]
+  const items = await Promise.all(
+    musicIds.map((id) =>
+      getCachedData<any>('ItemTable', () => fetchTableEntry('ItemTable', id), id).catch(() => null),
+    ),
+  )
+  const itemMap: Record<string, any> = {}
+  musicIds.forEach((id, i) => {
+    if (items[i]) itemMap[id] = items[i]
+  })
+  return adaptMusicAlbums(albumRaw, albumMusicRaw, musicRaw, albumI18n, itemMap, itemI18n)
+}
+
 export function useMusicAlbums(): UseDataResult<MusicAlbum[]> {
   const { locale } = useLocale()
-  return useData(async () => {
-    const [albumRaw, albumI18n, albumMusicRaw, musicRaw, itemI18n] = await Promise.all([
-      getCachedData<Record<string, any>>('SpaceshipAlbumTable', () => fetchTableAll('SpaceshipAlbumTable')),
-      getTableI18nDict('SpaceshipAlbumTable', locale),
-      getCachedData<Record<string, any>>('SpaceshipAlbumMusicTable', () => fetchTableAll('SpaceshipAlbumMusicTable')),
-      getCachedData<Record<string, any>>('SpaceshipMusicTable', () => fetchTableAll('SpaceshipMusicTable')),
-      getTableI18nDict('ItemTable', locale),
-    ])
-    const musicIds = [...new Set(Object.values(albumMusicRaw).flatMap((v: any) => (v.musicList ?? []) as string[]))]
-    const items = await Promise.all(
-      musicIds.map((id) =>
-        getCachedData<any>('ItemTable', () => fetchTableEntry('ItemTable', id), id).catch(() => null),
-      ),
-    )
-    const itemMap: Record<string, any> = {}
-    musicIds.forEach((id, i) => {
-      if (items[i]) itemMap[id] = items[i]
-    })
-    return adaptMusicAlbums(albumRaw, albumMusicRaw, musicRaw, albumI18n, itemMap, itemI18n)
-  }, [locale])
+  return useData(() => loadMusicAlbums(locale), [locale])
 }
 
 const MAP_MUSIC_MODE_KEYS: Record<string, string> = {
@@ -1791,6 +1794,31 @@ const MAP_MUSIC_MODE_KEYS: Record<string, string> = {
   boss: 'musicPlayer.modeBoss',
   factory: 'musicPlayer.modeFactory',
   custom: 'musicPlayer.modeCustom',
+}
+
+type TranslateFn = (key: string, vars?: Record<string, string | number>) => string
+
+async function loadMapMusicDetail(levelId: string, locale: string, t: TranslateFn): Promise<MapMusicDetail> {
+  const raw = await getCachedData<any>(`MapMusicDetail_${locale}`, () => fetchMapMusicDetail(levelId, locale), levelId)
+  const itemId: string | undefined = raw?.SpaceshipMusic?.ItemId
+  let item: any = null
+  let itemI18n: Record<string, string> = {}
+  if (itemId) {
+    try {
+      ;[item, itemI18n] = await Promise.all([
+        getCachedData<any>('ItemTable', () => fetchTableEntry('ItemTable', itemId), itemId),
+        getCachedData<Record<string, string>>(`I18nDict_${locale}_ItemTable`, () => fetchTableDictEntry('ItemTable', itemId, locale), itemId),
+      ])
+    } catch {
+      item = null
+      itemI18n = {}
+    }
+  }
+  return adaptMapMusicDetail(raw, item, itemI18n, (mode) => {
+    const key = MAP_MUSIC_MODE_KEYS[mode]
+    if (key) return t(key)
+    return mode ? mode.charAt(0).toUpperCase() + mode.slice(1) : ''
+  })
 }
 
 export function useMapMusicList(): UseDataResult<MapMusicSummary[]> {
@@ -1804,28 +1832,64 @@ export function useMapMusicList(): UseDataResult<MapMusicSummary[]> {
 export function useMapMusicDetail(levelId: string): UseDataResult<MapMusicDetail> {
   const { locale } = useLocale()
   const { t } = useI18n()
+  return useData(() => loadMapMusicDetail(levelId, locale, t), [levelId, locale, t])
+}
+
+export function useMusicTrack(trackId: string): UseDataResult<MusicTrackDetail | null> {
+  const { locale } = useLocale()
+  const { t } = useI18n()
   return useData(async () => {
-    const raw = await getCachedData<any>(`MapMusicDetail_${locale}`, () => fetchMapMusicDetail(levelId, locale), levelId)
-    const itemId: string | undefined = raw?.SpaceshipMusic?.ItemId
-    let item: any = null
-    let itemI18n: Record<string, string> = {}
-    if (itemId) {
-      try {
-        ;[item, itemI18n] = await Promise.all([
-          getCachedData<any>('ItemTable', () => fetchTableEntry('ItemTable', itemId), itemId),
-          getCachedData<Record<string, string>>(`I18nDict_${locale}_ItemTable`, () => fetchTableDictEntry('ItemTable', itemId, locale), itemId),
-        ])
-      } catch {
-        item = null
-        itemI18n = {}
+    if (!trackId) return null
+    if (trackId.startsWith('map:')) {
+      const match = /^map:(.+):([^:]+):(\d+)$/.exec(trackId)
+      if (!match) return null
+      const [, levelId, mode, wemIdText] = match
+      const wemId = Number(wemIdText)
+      const detail = await loadMapMusicDetail(levelId, locale, t)
+      const levelName = detail.levelName || levelId
+      if (mode === 'spaceship') {
+        if (!detail.spaceship || detail.spaceship.wemId !== wemId) return null
+        return {
+          id: detail.spaceship.id,
+          name: detail.spaceship.name,
+          albumName: `${levelName} · ${t('musicPlayer.spaceshipMusic')}`,
+          duration: detail.spaceship.duration,
+          iconUrl: detail.spaceship.iconUrl,
+          iconType: detail.spaceship.iconType,
+          url: getMapMusicUrl(detail.spaceship.wemId),
+          source: 'map' as const,
+        }
+      }
+      const modeData = detail.modes.find((item) => item.mode === mode)
+      const track = modeData?.tracks.find((item) => item.wemId === wemId)
+      if (!modeData || !track) return null
+      return {
+        id: track.id,
+        name: track.name,
+        albumName: `${levelName} · ${modeData.label}`,
+        duration: track.duration,
+        iconUrl: track.iconUrl,
+        iconType: track.iconType,
+        url: getMapMusicUrl(track.wemId),
+        source: 'map' as const,
       }
     }
-    return adaptMapMusicDetail(raw, item, itemI18n, (mode) => {
-      const key = MAP_MUSIC_MODE_KEYS[mode]
-      if (key) return t(key)
-      return mode ? mode.charAt(0).toUpperCase() + mode.slice(1) : ''
-    })
-  }, [levelId, locale, t])
+    const albums = await loadMusicAlbums(locale)
+    for (const album of albums) {
+      const track = album.tracks.find((item) => item.id === trackId)
+      if (track) {
+        return {
+          id: track.id,
+          name: track.name,
+          albumName: album.name,
+          duration: track.duration,
+          iconUrl: track.iconUrl,
+          source: 'album' as const,
+        }
+      }
+    }
+    return null
+  }, [trackId, locale, t])
 }
 
 // ---------- Map ----------

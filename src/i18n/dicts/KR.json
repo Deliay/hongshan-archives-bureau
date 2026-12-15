@@ -512,7 +512,10 @@
     "modeFactory": "기지",
     "modeCustom": "사용자 지정",
     "playAll": "모두 재생",
-    "progress": "재생 진행률"
+    "progress": "재생 진행률",
+    "track": "단일 곡",
+    "backToMusic": "음악 목록으로 돌아가기",
+    "soloHint": "재생 대기열이 일시 정지되었으며 현재 이 곡만 재생됩니다"
   },
   "map": {
     "groupOther": "기타 지역",

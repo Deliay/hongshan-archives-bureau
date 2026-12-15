@@ -29,9 +29,26 @@ export interface MusicPlayerState {
   currentTime: number
   duration: number
   playMode: PlayMode
+  soloTrack: MusicQueueItem | null
 }
 
-let state: MusicPlayerState = { queue: [], currentIndex: -1, playing: false, currentTime: 0, duration: 0, playMode: 'loop' }
+interface SavedQueueState {
+  queue: MusicQueueItem[]
+  currentIndex: number
+  currentTime: number
+  duration: number
+}
+
+let state: MusicPlayerState = {
+  queue: [],
+  currentIndex: -1,
+  playing: false,
+  currentTime: 0,
+  duration: 0,
+  playMode: 'loop',
+  soloTrack: null,
+}
+let savedQueueState: SavedQueueState | null = null
 const listeners = new Set<() => void>()
 let audio: HTMLAudioElement | null = null
 
@@ -73,53 +90,144 @@ function trackUrl(track: MusicQueueItem): string {
   return getMusicUrl(track.id)
 }
 
-function playTrack(index: number) {
+function setAudioTime(target: HTMLAudioElement, time: number) {
+  try {
+    target.currentTime = time
+  } catch {
+    return
+  }
+}
+
+function setupAudio(
+  track: MusicQueueItem,
+  options: {
+    autoplay?: boolean
+    startTime?: number
+    onEnded: () => void
+    onError: () => void
+  },
+) {
+  teardown()
+  const currentAudio = new Audio(trackUrl(track))
+  audio = currentAudio
+  const startTime = options.startTime ?? 0
+  if (startTime > 0) setAudioTime(currentAudio, startTime)
+  currentAudio.addEventListener('loadedmetadata', () => {
+    if (audio !== currentAudio) return
+    if (startTime > 0 && Math.abs(currentAudio.currentTime - startTime) > 0.5) {
+      setAudioTime(currentAudio, startTime)
+    }
+    setState({ duration: currentAudio.duration })
+  })
+  currentAudio.addEventListener('timeupdate', () => {
+    if (audio === currentAudio) setState({ currentTime: currentAudio.currentTime })
+  })
+  currentAudio.addEventListener('ended', () => {
+    if (audio === currentAudio) options.onEnded()
+  })
+  currentAudio.addEventListener('error', () => {
+    if (audio === currentAudio) options.onError()
+  })
+  if (options.autoplay !== false) {
+    currentAudio.play().catch(() => {
+      if (audio === currentAudio) setState({ playing: false })
+    })
+  }
+}
+
+function playTrack(index: number, options?: { autoplay?: boolean; startTime?: number }) {
   const track = state.queue[index]
   if (!track) return
-  teardown()
-  audio = new Audio(trackUrl(track))
-  audio.addEventListener('loadedmetadata', () => {
-    if (audio) setState({ duration: audio.duration })
-  })
-  audio.addEventListener('timeupdate', () => {
-    if (audio) setState({ currentTime: audio.currentTime })
-  })
-  const onEnded = () => {
-    const len = state.queue.length
-    if (len === 0) {
-      teardown()
-      setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
-      return
-    }
-    if (state.playMode === 'repeat') {
-      playTrack(state.currentIndex)
-      setState({ currentTime: 0, duration: 0 })
-      return
-    }
-    const next = state.playMode === 'shuffle' ? randomIndex(state.currentIndex, len) : (state.currentIndex + 1) % len
-    playTrack(next)
-    setState({ currentIndex: next, currentTime: 0, duration: 0 })
-  }
-  const onError = () => {
-    // 错误始终顺序跳过且不绕回，避免全队列错误时死循环
-    const next = state.currentIndex + 1
-    if (next < state.queue.length) {
+  setupAudio(track, {
+    autoplay: options?.autoplay,
+    startTime: options?.startTime,
+    onEnded: () => {
+      const len = state.queue.length
+      if (len === 0) {
+        teardown()
+        setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+        return
+      }
+      if (state.playMode === 'repeat') {
+        playTrack(state.currentIndex)
+        setState({ currentTime: 0, duration: 0 })
+        return
+      }
+      const next = state.playMode === 'shuffle' ? randomIndex(state.currentIndex, len) : (state.currentIndex + 1) % len
       playTrack(next)
       setState({ currentIndex: next, currentTime: 0, duration: 0 })
-    } else {
+    },
+    onError: () => {
+      const next = state.currentIndex + 1
+      if (next < state.queue.length) {
+        playTrack(next)
+        setState({ currentIndex: next, currentTime: 0, duration: 0 })
+      } else {
+        teardown()
+        setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+      }
+    },
+  })
+}
+
+function playSoloAudio(track: MusicQueueItem) {
+  setupAudio(track, {
+    onEnded: () => {
+      playSoloAudio(track)
+      setState({ currentTime: 0, duration: 0 })
+    },
+    onError: () => {
       teardown()
-      setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+      setState({ playing: false, currentTime: 0, duration: 0 })
+    },
+  })
+}
+
+function clearSoloForQueueAction() {
+  if (state.soloTrack === null) return
+  savedQueueState = null
+  state = { ...state, soloTrack: null }
+}
+
+export function playSoloTrack(track: MusicQueueItem) {
+  if (state.soloTrack === null) {
+    savedQueueState = {
+      queue: state.queue,
+      currentIndex: state.currentIndex,
+      currentTime: state.currentTime,
+      duration: state.duration,
     }
   }
-  audio.addEventListener('ended', onEnded)
-  audio.addEventListener('error', onError)
-  audio.play().catch(() => {
-    setState({ playing: false })
-  })
+  state = { ...state, soloTrack: track, playing: false, currentTime: 0, duration: 0 }
+  playSoloAudio(track)
+  setState({ playing: true })
+}
+
+export function exitSoloTrack() {
+  if (state.soloTrack === null) return
+  const saved = savedQueueState
+  savedQueueState = null
+  teardown()
+  if (!saved || saved.queue.length === 0 || saved.currentIndex < 0 || saved.currentIndex >= saved.queue.length) {
+    setState({ soloTrack: null, playing: false, currentTime: 0, duration: 0 })
+    return
+  }
+  state = {
+    ...state,
+    soloTrack: null,
+    queue: saved.queue,
+    currentIndex: saved.currentIndex,
+    playing: false,
+    currentTime: saved.currentTime,
+    duration: saved.duration,
+  }
+  playTrack(saved.currentIndex, { autoplay: false, startTime: saved.currentTime })
+  setState({ soloTrack: null, playing: false, currentTime: saved.currentTime, duration: saved.duration })
 }
 
 export function appendAndPlay(items: MusicQueueItem[]) {
   if (items.length === 0) return
+  clearSoloForQueueAction()
   const startIndex = state.queue.length
   state = { ...state, queue: [...state.queue, ...items], currentIndex: startIndex, playing: false, currentTime: 0, duration: 0 }
   playTrack(startIndex)
@@ -128,6 +236,7 @@ export function appendAndPlay(items: MusicQueueItem[]) {
 
 export function playQueue(items: MusicQueueItem[], startIndex: number) {
   if (items.length === 0) return
+  clearSoloForQueueAction()
   state = { ...state, queue: items, currentIndex: startIndex, playing: false, currentTime: 0, duration: 0 }
   playTrack(startIndex)
   setState({ playing: true })
@@ -135,6 +244,7 @@ export function playQueue(items: MusicQueueItem[], startIndex: number) {
 
 export function playAt(index: number) {
   if (index < 0 || index >= state.queue.length) return
+  clearSoloForQueueAction()
   playTrack(index)
   setState({ currentIndex: index, playing: true, currentTime: 0, duration: 0 })
 }
@@ -161,6 +271,7 @@ export function togglePlay() {
 }
 
 export function playNext() {
+  if (state.soloTrack) return
   const len = state.queue.length
   if (len === 0) return
   const next = state.playMode === 'shuffle' ? randomIndex(state.currentIndex, len) : (state.currentIndex + 1) % len
@@ -169,6 +280,7 @@ export function playNext() {
 }
 
 export function playPrev() {
+  if (state.soloTrack) return
   const len = state.queue.length
   if (len === 0) return
   const prev = (state.currentIndex - 1 + len) % len
@@ -191,8 +303,9 @@ export function pauseMusic() {
 }
 
 export function stopMusic() {
+  savedQueueState = null
   teardown()
-  setState({ queue: [], currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+  setState({ queue: [], currentIndex: -1, playing: false, currentTime: 0, duration: 0, soloTrack: null })
 }
 
 export const clearQueue = stopMusic

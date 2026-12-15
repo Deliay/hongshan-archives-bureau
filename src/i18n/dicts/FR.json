@@ -512,7 +512,10 @@
     "modeFactory": "Usine",
     "modeCustom": "Personnalisé",
     "playAll": "Tout lire",
-    "progress": "Progression de la lecture"
+    "progress": "Progression de la lecture",
+    "track": "Titre",
+    "backToMusic": "Retour à la musique",
+    "soloHint": "File d'attente en pause ; seule cette piste est lue"
   },
   "map": {
     "groupOther": "Autres régions",

@@ -45,10 +45,10 @@ function PlayModeIcon({ mode }: { mode: PlayMode }) {
 export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { queue, currentIndex, playing, currentTime, duration, playMode } = useMusicPlayer()
+  const { queue, currentIndex, playing, currentTime, duration, playMode, soloTrack } = useMusicPlayer()
   const [queueOpen, setQueueOpen] = useState(false)
   const skipNavigateRef = useRef(false)
-  const current = currentIndex >= 0 ? queue[currentIndex] : null
+  const current = soloTrack ?? (currentIndex >= 0 ? queue[currentIndex] : null)
 
   const goPlaylist = () => {
     navigate('/archive/music')
@@ -137,8 +137,9 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
               <button
                 type="button"
                 aria-label={t('musicPlayer.previous')}
+                disabled={Boolean(soloTrack)}
                 onClick={(e) => { e.stopPropagation(); playPrev() }}
-                className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors"
+                className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
               >
                 <svg className="w-3 h-3 text-archive-dust" viewBox="0 0 24 24" fill="currentColor">
                   <polygon points="19,20 9,12 19,4" />
@@ -165,8 +166,9 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
               <button
                 type="button"
                 aria-label={t('musicPlayer.next')}
+                disabled={Boolean(soloTrack)}
                 onClick={(e) => { e.stopPropagation(); playNext() }}
-                className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors"
+                className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
               >
                 <svg className="w-3 h-3 text-archive-dust" viewBox="0 0 24 24" fill="currentColor">
                   <polygon points="5,4 15,12 5,20" />
@@ -177,8 +179,9 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
                 type="button"
                 aria-label={t(MODE_LABEL_KEY[playMode])}
                 title={t(MODE_LABEL_KEY[playMode])}
+                disabled={Boolean(soloTrack)}
                 onClick={(e) => { e.stopPropagation(); cyclePlayMode() }}
-                className={`w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors ${playMode === 'loop' ? 'text-archive-dust' : 'text-archive-gold'}`}
+                className={`w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors disabled:opacity-30 disabled:hover:bg-transparent ${playMode === 'loop' ? 'text-archive-dust' : 'text-archive-gold'}`}
               >
                 <PlayModeIcon mode={playMode} />
               </button>

@@ -7758,5 +7758,53 @@
     "TH": "ความคืบหน้าการเล่น",
     "ID": "Progres pemutaran",
     "IT": "Avanzamento riproduzione"
+  },
+  "musicPlayer.track": {
+    "CN": "单曲",
+    "TC": "單曲",
+    "EN": "Track",
+    "JP": "楽曲",
+    "KR": "단일 곡",
+    "RU": "Трек",
+    "MX": "Pista",
+    "BR": "Faixa",
+    "DE": "Titel",
+    "FR": "Titre",
+    "VN": "Bản nhạc",
+    "TH": "เพลง",
+    "ID": "Lagu",
+    "IT": "Brano"
+  },
+  "musicPlayer.backToMusic": {
+    "CN": "返回音乐列表",
+    "TC": "返回音樂列表",
+    "EN": "Back to Music",
+    "JP": "音楽一覧へ戻る",
+    "KR": "음악 목록으로 돌아가기",
+    "RU": "Назад к музыке",
+    "MX": "Volver a la música",
+    "BR": "Voltar à música",
+    "DE": "Zurück zur Musik",
+    "FR": "Retour à la musique",
+    "VN": "Quay lại danh sách nhạc",
+    "TH": "กลับไปที่รายการเพลง",
+    "ID": "Kembali ke musik",
+    "IT": "Torna alla musica"
+  },
+  "musicPlayer.soloHint": {
+    "CN": "播放队列已暂停，当前仅播放此曲目",
+    "TC": "播放佇列已暫停，目前僅播放此曲目",
+    "EN": "Playback queue paused; only this track is playing",
+    "JP": "再生キューは一時停止中、この曲のみ再生しています",
+    "KR": "재생 대기열이 일시 정지되었으며 현재 이 곡만 재생됩니다",
+    "RU": "Очередь воспроизведения приостановлена, воспроизводится только этот трек",
+    "MX": "Cola de reproducción en pausa; solo se reproduce esta pista",
+    "BR": "Fila de reprodução pausada; apenas esta faixa está tocando",
+    "DE": "Wiedergabeschlange pausiert; nur dieser Titel wird abgespielt",
+    "FR": "File d'attente en pause ; seule cette piste est lue",
+    "VN": "Hàng đợi phát đã tạm dừng; hiện chỉ phát bản nhạc này",
+    "TH": "คิวเล่นถูกหยุดชั่วคราว กำลังเล่นเฉพาะเพลงนี้",
+    "ID": "Antrean putar dijeda; saat ini hanya memutar lagu ini",
+    "IT": "Coda di riproduzione in pausa; è in riproduzione solo questo brano"
   }
 }

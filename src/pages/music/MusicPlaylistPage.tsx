@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useMapMusicList, useMusicAlbums } from '../../hooks/useData'
 import { getMusicUrl, checkAudioUrl } from '../../lib/audio'
 import { appendAndPlay, useMusicPlayer, type MusicQueueItem } from '../../lib/musicPlayer'
+import { encodeMusicTrackId } from '../../lib/musicTrack'
 import { ListSkeleton } from '../../components/ui/ListSkeleton'
 import QueueList from '../../components/Music/QueueList'
 import MapMusicAlbum from '../../components/Music/MapMusicAlbum'
@@ -23,10 +25,10 @@ export default function MusicPlaylistPage() {
   const { t } = useI18n()
   const { data: albums, loading, error } = useMusicAlbums()
   const { data: mapMusic, loading: mapLoading, error: mapError } = useMapMusicList()
-  const { queue, currentIndex, playing } = useMusicPlayer()
+  const { queue, currentIndex, playing, soloTrack } = useMusicPlayer()
   const [availability, setAvailability] = useState<Record<string, boolean>>({})
   const [expandedAlbums, setExpandedAlbums] = useState<Set<string>>(new Set())
-  const currentId = currentIndex >= 0 ? queue[currentIndex]?.id : null
+  const currentId = !soloTrack && currentIndex >= 0 ? queue[currentIndex]?.id : null
 
   useEffect(() => {
     if (!albums) return
@@ -128,9 +130,12 @@ export default function MusicPlaylistPage() {
                           {idx + 1}
                         </span>
                         <img src={track.iconUrl} alt="" className="w-6 h-6 rounded object-contain shrink-0" />
-                        <span className={`flex-1 min-w-0 truncate text-sm ${isCurrent ? 'text-archive-gold' : 'text-archive-ivory'}`}>
+                        <Link
+                          to={`/archive/music/${encodeMusicTrackId(track.id)}`}
+                          className={`flex-1 min-w-0 truncate text-sm transition-colors hover:text-archive-gold ${isCurrent ? 'text-archive-gold' : 'text-archive-ivory'}`}
+                        >
                           {track.name}
-                        </span>
+                        </Link>
                         {isCurrent && playing && <PlayingIndicator />}
                         <span className="text-xs font-mono text-archive-lead shrink-0">{formatDuration(track.duration)}</span>
                         <button

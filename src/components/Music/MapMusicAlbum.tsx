@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useMapMusicDetail } from '../../hooks/useData'
 import { getMapMusicUrl } from '../../lib/audio'
 import { appendAndPlay, useMusicPlayer, type MusicQueueItem } from '../../lib/musicPlayer'
+import { encodeMusicTrackId } from '../../lib/musicTrack'
 import type { MapMusicDetail, MapMusicSummary, MapMusicTrack } from '../../lib/types'
 import { ModeIcon, PlayIcon, PlayingIndicator } from './MusicIcons'
 
@@ -44,9 +46,12 @@ function MapTrackRow({
       ) : (
         <img src={track.iconUrl} alt="" className="w-5 h-5 rounded object-contain shrink-0" />
       )}
-      <span className={`flex-1 min-w-0 truncate text-sm font-mono ${isCurrent ? 'text-archive-gold' : 'text-archive-ivory'}`}>
+      <Link
+        to={`/archive/music/${encodeMusicTrackId(track.id)}`}
+        className={`flex-1 min-w-0 truncate text-sm font-mono transition-colors hover:text-archive-gold ${isCurrent ? 'text-archive-gold' : 'text-archive-ivory'}`}
+      >
         {track.name}
-      </span>
+      </Link>
       {isCurrent && playing && <PlayingIndicator />}
       {track.duration > 0 && (
         <span className="text-xs font-mono text-archive-lead shrink-0">{formatDuration(track.duration)}</span>
@@ -74,8 +79,8 @@ function MapMusicDetailSections({
 }) {
   const { t } = useI18n()
   const { data: detail, loading, error } = useMapMusicDetail(summary.levelId)
-  const { queue, currentIndex, playing } = useMusicPlayer()
-  const currentId = currentIndex >= 0 ? queue[currentIndex]?.id : null
+  const { queue, currentIndex, playing, soloTrack } = useMusicPlayer()
+  const currentId = !soloTrack && currentIndex >= 0 ? queue[currentIndex]?.id : null
   const handledTokenRef = useRef(0)
 
   useEffect(() => {

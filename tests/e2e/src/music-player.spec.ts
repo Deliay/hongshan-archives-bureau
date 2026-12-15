@@ -122,6 +122,29 @@ test.describe('音乐播放与全局控制中心 (Music Player)', () => {
     await expect(page.locator('aside button[aria-label="列表循环"]')).toBeVisible()
   })
 
+  test('点击曲目进入单曲页面，仅播放单曲且不推进队列', async ({ page }) => {
+    await page.goto('/archive/music')
+    await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
+    await expandAlbum(page, '开拓专辑')
+    await page.getByRole('link', { name: '生之泥壤' }).click()
+    await expect(page).toHaveURL(/\/archive\/music\//)
+    await expect(page.getByRole('heading', { name: '生之泥壤' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('播放队列已暂停，当前仅播放此曲目')).toBeVisible()
+    await expect(page.locator('aside').getByText('生之泥壤')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('aside button[aria-label="上一首"]')).toBeDisabled()
+    await expect(page.locator('aside button[aria-label="下一首"]')).toBeDisabled()
+    await page.getByRole('link', { name: '返回音乐列表' }).click()
+    await expect(page).toHaveURL(/\/archive\/music$/)
+  })
+
+  test('进入地图单曲页面可通过路由直接访问', async ({ page }) => {
+    const trackId = encodeURIComponent('map:base01_lv001:exploring:155524843')
+    await page.goto(`/archive/music/${trackId}`)
+    await expect(page.getByRole('heading', { name: '探索 #155524843' })).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText('播放队列已暂停，当前仅播放此曲目')).toBeVisible()
+    await expect(page.locator('aside').getByText('探索 #155524843')).toBeVisible({ timeout: 10000 })
+  })
+
   test('剧情语音播放时左下面板与播放队列同步', async ({ page }) => {
     await page.goto('/archive/story/library?doc=nar_col_radio_5')
     await page.waitForFunction(() => document.body.textContent?.includes('radio_gm01m23_4_001') ?? false, { timeout: 30000 })
