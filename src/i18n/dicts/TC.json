@@ -510,7 +510,9 @@
     "modeCombat": "戰鬥",
     "modeBoss": "首領",
     "modeFactory": "基建",
-    "modeCustom": "自訂"
+    "modeCustom": "自訂",
+    "playAll": "播放全部",
+    "progress": "播放進度"
   },
   "map": {
     "groupOther": "其他區域",

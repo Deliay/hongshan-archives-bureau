@@ -139,6 +139,14 @@ export function playAt(index: number) {
   setState({ currentIndex: index, playing: true, currentTime: 0, duration: 0 })
 }
 
+export function seekMusic(time: number) {
+  if (!audio || !Number.isFinite(time)) return
+  const max = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.duration
+  const clamped = Math.max(0, Math.min(time, max > 0 ? max : 0))
+  audio.currentTime = clamped
+  setState({ currentTime: clamped })
+}
+
 export function togglePlay() {
   if (!audio) return
   if (state.playing) {

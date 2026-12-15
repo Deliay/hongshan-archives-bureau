@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useI18n } from '../../i18n'
-import { useMusicPlayer, togglePlay, playNext, playPrev, cyclePlayMode, type PlayMode } from '../../lib/musicPlayer'
+import { useMusicPlayer, togglePlay, playNext, playPrev, cyclePlayMode, seekMusic, type PlayMode } from '../../lib/musicPlayer'
 import QueueList from './QueueList'
 import { ModeIcon } from './MusicIcons'
 
@@ -47,14 +47,13 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
   const navigate = useNavigate()
   const { queue, currentIndex, playing, currentTime, duration, playMode } = useMusicPlayer()
   const [queueOpen, setQueueOpen] = useState(false)
+  const skipNavigateRef = useRef(false)
   const current = currentIndex >= 0 ? queue[currentIndex] : null
 
   const goPlaylist = () => {
     navigate('/archive/music')
     onNavigate?.()
   }
-
-  const progress = duration > 0 ? (currentTime / duration) * 100 : 0
 
   const queueButton = (
     <button
@@ -82,7 +81,12 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
       <div
         role="button"
         tabIndex={0}
-        onClick={goPlaylist}
+        onPointerDown={(e) => { skipNavigateRef.current = Boolean((e.target as HTMLElement).closest('input')) }}
+        onClick={(e) => {
+          if (skipNavigateRef.current) return
+          if ((e.target as HTMLElement).closest('input, button')) return
+          goPlaylist()
+        }}
         onKeyDown={(e) => { if (e.key === 'Enter') goPlaylist() }}
         className="w-full rounded border border-archive-border bg-archive-file px-3 py-2 cursor-pointer hover:border-archive-lead transition-colors"
       >
@@ -117,9 +121,18 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
               </div>
               <div className="ml-auto">{queueButton}</div>
             </div>
-            <div className="h-0.5 rounded bg-archive-border overflow-hidden">
-              <div className="h-full bg-archive-gold transition-[width]" style={{ width: `${progress}%` }} />
-            </div>
+            <input
+              type="range"
+              min={0}
+              max={duration > 0 ? duration : 0}
+              step={0.1}
+              value={duration > 0 ? Math.min(currentTime, duration) : 0}
+              disabled={duration <= 0}
+              aria-label={t('musicPlayer.progress')}
+              onKeyDown={(e) => e.stopPropagation()}
+              onChange={(e) => seekMusic(Number(e.target.value))}
+              className="w-full h-1 accent-archive-gold cursor-pointer disabled:cursor-default"
+            />
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"

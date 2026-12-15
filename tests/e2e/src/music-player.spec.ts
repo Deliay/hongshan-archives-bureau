@@ -71,6 +71,25 @@ test.describe('音乐播放与全局控制中心 (Music Player)', () => {
     await expect(page.locator('aside').getByText('空天视线')).toBeVisible({ timeout: 10000 })
   })
 
+  test('地图音频区域支持播放全部，播放进度条可拖动', async ({ page }) => {
+    await page.goto('/archive/music')
+    await page.waitForFunction(() => document.body.textContent?.includes('O.M.V.帝江号'), { timeout: 20000 })
+    const levelSection = page.locator('main section', { hasText: 'O.M.V.帝江号' }).first()
+    await levelSection.locator('button[aria-label="播放全部"]').click()
+    await expect(page.locator('aside').getByText('空天视线')).toBeVisible({ timeout: 15000 })
+    await expect(levelSection.getByText('战斗 #134571223')).toBeVisible({ timeout: 15000 })
+    const slider = page.locator('aside input[type="range"][aria-label="播放进度"]')
+    await expect(slider).toBeVisible()
+    await expect(slider).toBeEnabled()
+    await slider.evaluate((el) => {
+      const input = el as HTMLInputElement
+      input.value = '10'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await expect(page).toHaveURL(/\/archive\/music/)
+  })
+
   test('播放曲目后页面队列区与面板浮层同步显示队列', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
