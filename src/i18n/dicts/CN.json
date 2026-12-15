@@ -512,7 +512,10 @@
     "modeFactory": "基建",
     "modeCustom": "自定义",
     "playAll": "播放全部",
-    "progress": "播放进度"
+    "progress": "播放进度",
+    "track": "单曲",
+    "backToMusic": "返回音乐列表",
+    "soloHint": "播放队列已暂停，当前仅播放此曲目"
   },
   "map": {
     "groupOther": "其他区域",

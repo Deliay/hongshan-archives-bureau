@@ -512,7 +512,10 @@
     "modeFactory": "Fábrica",
     "modeCustom": "Personalizado",
     "playAll": "Reproduzir tudo",
-    "progress": "Progresso da reprodução"
+    "progress": "Progresso da reprodução",
+    "track": "Faixa",
+    "backToMusic": "Voltar à música",
+    "soloHint": "Fila de reprodução pausada; apenas esta faixa está tocando"
   },
   "map": {
     "groupOther": "Outras regiões",

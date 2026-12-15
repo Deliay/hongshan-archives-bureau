@@ -512,7 +512,10 @@
     "modeFactory": "製造",
     "modeCustom": "カスタム",
     "playAll": "すべて再生",
-    "progress": "再生位置"
+    "progress": "再生位置",
+    "track": "楽曲",
+    "backToMusic": "音楽一覧へ戻る",
+    "soloHint": "再生キューは一時停止中、この曲のみ再生しています"
   },
   "map": {
     "groupOther": "その他の地域",

@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n'
-import { useOperator, useWeapon, useRaces, useFactions, useEnemies, useEquips } from '../../hooks/useData'
+import { useOperator, useWeapon, useRaces, useFactions, useEnemies, useEquips, useMusicTrack } from '../../hooks/useData'
+import { decodeMusicTrackId } from '../../lib/musicTrack'
 import { Badge } from '../ui/Badge'
 
 function useListLabel(): Record<string, string> {
@@ -54,14 +55,31 @@ function EquipmentName({ id }: { id: string }) {
   return <span className="text-archive-ivory">{equip?.name || id}</span>
 }
 
+function MusicTrackName({ id }: { id: string }) {
+  const trackId = decodeMusicTrackId(id)
+  const { data } = useMusicTrack(trackId)
+  return <span className="text-archive-ivory">{data?.name || trackId}</span>
+}
+
+function OperatorName({ id }: { id: string }) {
+  const { data } = useOperator(id)
+  return <span className="text-archive-ivory">{data?.name || id}</span>
+}
+
+function WeaponName({ id }: { id: string }) {
+  const { data } = useWeapon(id)
+  return <span className="text-archive-ivory">{data?.name || id}</span>
+}
+
 function DetailLabel({ listKey, id }: { listKey: string; id: string }) {
-  const { data: op } = useOperator(id)
-  const { data: wpn } = useWeapon(id)
+  if (listKey === 'music') {
+    return <MusicTrackName id={id} />
+  }
   if (listKey === 'operators') {
-    return <span className="text-archive-ivory">{op?.name || id}</span>
+    return <OperatorName id={id} />
   }
   if (listKey === 'weapons') {
-    return <span className="text-archive-ivory">{wpn?.name || id}</span>
+    return <WeaponName id={id} />
   }
   if (listKey === 'races') {
     return <RaceName id={id} />

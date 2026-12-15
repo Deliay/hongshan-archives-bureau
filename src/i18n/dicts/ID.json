@@ -512,7 +512,10 @@
     "modeFactory": "Pabrik",
     "modeCustom": "Kustom",
     "playAll": "Putar semua",
-    "progress": "Progres pemutaran"
+    "progress": "Progres pemutaran",
+    "track": "Lagu",
+    "backToMusic": "Kembali ke musik",
+    "soloHint": "Antrean putar dijeda; saat ini hanya memutar lagu ini"
   },
   "map": {
     "groupOther": "Wilayah lain",

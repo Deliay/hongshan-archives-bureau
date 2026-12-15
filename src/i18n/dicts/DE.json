@@ -512,7 +512,10 @@
     "modeFactory": "Fabrik",
     "modeCustom": "Benutzerdefiniert",
     "playAll": "Alle abspielen",
-    "progress": "Wiedergabefortschritt"
+    "progress": "Wiedergabefortschritt",
+    "track": "Titel",
+    "backToMusic": "Zurück zur Musik",
+    "soloHint": "Wiedergabeschlange pausiert; nur dieser Titel wird abgespielt"
   },
   "map": {
     "groupOther": "Weitere Regionen",

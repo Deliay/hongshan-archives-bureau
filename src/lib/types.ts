@@ -623,3 +623,14 @@ export interface MapMusicDetail {
   modes: MapMusicMode[]
 }
 
+export interface MusicTrackDetail {
+  id: string
+  name: string
+  albumName: string
+  duration: number
+  iconUrl: string
+  iconType?: 'spaceship' | 'mode'
+  url?: string
+  source: 'album' | 'map'
+}
+

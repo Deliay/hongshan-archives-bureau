@@ -512,7 +512,10 @@
     "modeFactory": "Fabbrica",
     "modeCustom": "Personalizzato",
     "playAll": "Riproduci tutto",
-    "progress": "Avanzamento riproduzione"
+    "progress": "Avanzamento riproduzione",
+    "track": "Brano",
+    "backToMusic": "Torna alla musica",
+    "soloHint": "Coda di riproduzione in pausa; è in riproduzione solo questo brano"
   },
   "map": {
     "groupOther": "Altre regioni",

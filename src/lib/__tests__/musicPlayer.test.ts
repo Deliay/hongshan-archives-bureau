@@ -20,7 +20,7 @@ class MockAudio {
 }
 vi.stubGlobal('Audio', MockAudio)
 
-const { appendAndPlay, playQueue, playAt, clearQueue, playNext, playPrev, togglePlay, seekMusic, stopMusic, cyclePlayMode, getMusicPlayerSnapshot } = await import('../musicPlayer')
+const { appendAndPlay, playQueue, playAt, clearQueue, playNext, playPrev, togglePlay, seekMusic, stopMusic, cyclePlayMode, playSoloTrack, exitSoloTrack, getMusicPlayerSnapshot } = await import('../musicPlayer')
 
 function track(id: string) {
   return { id, name: id, albumName: 'a', duration: 100, iconUrl: '' }
@@ -161,6 +161,32 @@ describe('musicPlayer store', () => {
     expect(s.currentIndex).not.toBe(-1)
     expect(s.currentIndex).not.toBe(0)
     expect(s.playing).toBe(true)
+  })
+
+  it('playSoloTrack 暂停队列并只播放单曲，exitSoloTrack 恢复队列暂停状态', () => {
+    appendAndPlay([track('m1'), track('m2')])
+    const queueAudio = MockAudio.instances[0]
+    playSoloTrack(track('solo'))
+    let s = getMusicPlayerSnapshot()
+    expect(s.soloTrack?.id).toBe('solo')
+    expect(s.queue.map(t => t.id)).toEqual(['m1', 'm2'])
+    expect(s.playing).toBe(true)
+    expect(queueAudio.paused).toBe(true)
+    expect(MockAudio.instances[MockAudio.instances.length - 1].src).toContain('solo')
+    MockAudio.instances[MockAudio.instances.length - 1].emit('ended')
+    s = getMusicPlayerSnapshot()
+    expect(s.soloTrack?.id).toBe('solo')
+    expect(s.currentIndex).toBe(0)
+    expect(MockAudio.instances[MockAudio.instances.length - 1].src).toContain('solo')
+    playNext()
+    expect(getMusicPlayerSnapshot().soloTrack?.id).toBe('solo')
+    exitSoloTrack()
+    s = getMusicPlayerSnapshot()
+    expect(s.soloTrack).toBeNull()
+    expect(s.queue.map(t => t.id)).toEqual(['m1', 'm2'])
+    expect(s.currentIndex).toBe(0)
+    expect(s.playing).toBe(false)
+    expect(MockAudio.instances[MockAudio.instances.length - 1].src).toContain('m1')
   })
 
   it('voice 条目使用语音 URL 播放', () => {

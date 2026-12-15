@@ -18,7 +18,7 @@ function MicIcon({ className }: { className: string }) {
 
 export default function QueueList({ onItemClick }: QueueListProps) {
   const { t } = useI18n()
-  const { queue, currentIndex } = useMusicPlayer()
+  const { queue, currentIndex, soloTrack } = useMusicPlayer()
 
   return (
     <div data-testid="play-queue">
@@ -39,7 +39,7 @@ export default function QueueList({ onItemClick }: QueueListProps) {
       ) : (
         <ul>
           {queue.map((item, idx) => {
-            const isCurrent = idx === currentIndex
+            const isCurrent = !soloTrack && idx === currentIndex
             return (
               <li key={`${item.id}-${idx}`}>
                 <button

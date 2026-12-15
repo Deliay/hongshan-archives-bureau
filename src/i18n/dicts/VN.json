@@ -512,7 +512,10 @@
     "modeFactory": "Nhà máy",
     "modeCustom": "Tùy chỉnh",
     "playAll": "Phát tất cả",
-    "progress": "Tiến trình phát"
+    "progress": "Tiến trình phát",
+    "track": "Bản nhạc",
+    "backToMusic": "Quay lại danh sách nhạc",
+    "soloHint": "Hàng đợi phát đã tạm dừng; hiện chỉ phát bản nhạc này"
   },
   "map": {
     "groupOther": "Khu vực khác",

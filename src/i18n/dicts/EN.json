@@ -512,7 +512,10 @@
     "modeFactory": "Factory",
     "modeCustom": "Custom",
     "playAll": "Play All",
-    "progress": "Playback progress"
+    "progress": "Playback progress",
+    "track": "Track",
+    "backToMusic": "Back to Music",
+    "soloHint": "Playback queue paused; only this track is playing"
   },
   "map": {
     "groupOther": "Other Regions",
