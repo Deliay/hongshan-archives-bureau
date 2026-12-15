@@ -14,6 +14,8 @@ export interface MusicQueueItem {
   albumName: string
   duration: number
   iconUrl: string
+  iconType?: 'spaceship' | 'mode'
+  url?: string
   kind?: 'music' | 'voice'
   voice?: VoicePayload
 }
@@ -67,6 +69,7 @@ function randomIndex(from: number, length: number): number {
 
 function trackUrl(track: MusicQueueItem): string {
   if (track.kind === 'voice' && track.voice) return getAudioUrl(track.voice.voId, track.voice.locale)
+  if (track.url) return track.url
   return getMusicUrl(track.id)
 }
 

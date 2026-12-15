@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "任務概要を読み込み中…",
     "fetchingTableIndex": "インデックスを読み込み中…",
     "fetchingText": "テキストを取得中…",
-    "fetchingVersion": "バージョン情報を取得中…"
+    "fetchingVersion": "バージョン情報を取得中…",
+    "fetchingMapMusic": "マップ音声を読み込み中…",
+    "fetchingMapMusicDetail": "マップ音声の詳細を読み込み中…"
   },
   "equipment": {
     "sortByRarity": "レアリティで並べ替え",
@@ -491,7 +493,6 @@
     "title": "音楽プレイヤー",
     "play": "再生",
     "pause": "一時停止",
-    "playlists": "プレイリスト",
     "previous": "前の曲",
     "modeLoop": "全曲リピート",
     "modeShuffle": "シャッフル再生",
@@ -501,7 +502,15 @@
     "unavailable": "音声は現在利用できません",
     "voice": "ストーリーボイス",
     "clear": "クリア",
-    "empty": "再生中の曲はありません"
+    "empty": "再生中の曲はありません",
+    "albums": "アルバム一覧",
+    "mapAudio": "マップ音声",
+    "spaceshipMusic": "宇宙船音楽",
+    "modeExploring": "探索",
+    "modeCombat": "戦闘",
+    "modeBoss": "ボス",
+    "modeFactory": "製造",
+    "modeCustom": "カスタム"
   },
   "map": {
     "groupOther": "その他の地域",

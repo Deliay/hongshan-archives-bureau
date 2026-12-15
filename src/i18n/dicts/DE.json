@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "Missionsübersicht wird geladen…",
     "fetchingTableIndex": "Index wird geladen…",
     "fetchingText": "Text wird abgerufen…",
-    "fetchingVersion": "Versionsinfo wird abgerufen…"
+    "fetchingVersion": "Versionsinfo wird abgerufen…",
+    "fetchingMapMusic": "Karten-Audio wird geladen…",
+    "fetchingMapMusicDetail": "Karten-Audio-Details werden geladen…"
   },
   "equipment": {
     "sortByRarity": "Nach Seltenheit sortieren",
@@ -491,7 +493,6 @@
     "title": "Musikplayer",
     "play": "Abspielen",
     "pause": "Pause",
-    "playlists": "Wiedergabelisten",
     "previous": "Vorheriger Titel",
     "modeLoop": "Alle wiederholen",
     "modeShuffle": "Zufallswiedergabe",
@@ -501,7 +502,15 @@
     "unavailable": "Audio nicht verfügbar",
     "voice": "Story-Sprachausgabe",
     "clear": "Leeren",
-    "empty": "Keine Wiedergabe"
+    "empty": "Keine Wiedergabe",
+    "albums": "Albumliste",
+    "mapAudio": "Karten-Audio",
+    "spaceshipMusic": "Raumschiff-Musik",
+    "modeExploring": "Erkundung",
+    "modeCombat": "Kampf",
+    "modeBoss": "Endgegner",
+    "modeFactory": "Fabrik",
+    "modeCustom": "Benutzerdefiniert"
   },
   "map": {
     "groupOther": "Weitere Regionen",

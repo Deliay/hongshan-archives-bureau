@@ -114,6 +114,11 @@ describe('musicPlayer store', () => {
     expect(getMusicPlayerSnapshot().playMode).toBe('loop')
   })
 
+  it('曲目提供显式 url 时使用该 url 播放', () => {
+    appendAndPlay([{ id: 'map:lv:exploring:123', name: 'Exploring #123', albumName: 'lv', duration: 0, iconUrl: '', url: 'https://example.com/audios/pck/wem/123/mp3' }])
+    expect(MockAudio.instances[0].src).toBe('https://example.com/audios/pck/wem/123/mp3')
+  })
+
   it('单曲循环：ended 重播当前曲目', () => {
     appendAndPlay([track('m1'), track('m2')])
     cyclePlayMode()

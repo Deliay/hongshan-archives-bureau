@@ -161,3 +161,15 @@ export async function fetchMissionBrief(): Promise<any[]> {
     fetchJson(`${getApiBase()}/vfs/JsonData/AllBrief/MissionRuntimeAsset`),
     'api.fetchingMissionBrief')
 }
+
+export async function fetchMapMusicList(locale: string = 'CN'): Promise<any[]> {
+  return trackFetch('正在加载地图音频', () =>
+    fetchJson(`${getApiBase()}/audios/music/maps?locale=${encodeURIComponent(locale)}`),
+    'api.fetchingMapMusic')
+}
+
+export async function fetchMapMusicDetail(levelId: string, locale: string = 'CN'): Promise<any> {
+  return trackFetch(`正在加载地图音频 ${levelId}`, () =>
+    fetchJson(`${getApiBase()}/audios/music/maps/${encodeURIComponent(levelId)}?locale=${encodeURIComponent(locale)}`),
+    'api.fetchingMapMusicDetail', { levelId })
+}

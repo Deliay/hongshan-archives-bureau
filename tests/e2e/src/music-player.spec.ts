@@ -1,4 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+async function expandAlbum(page: Page, name: string) {
+  await page.locator('main section button', { hasText: name }).first().click()
+}
 
 test.describe('音乐播放与全局控制中心 (Music Player)', () => {
   test('导航栏显示音乐控制面板且位于语言切换上方', async ({ page }) => {
@@ -17,16 +21,19 @@ test.describe('音乐播放与全局控制中心 (Music Player)', () => {
     await expect(page).toHaveURL(/\/archive\/music/)
   })
 
-  test('播放列表页展示专辑与曲目', async ({ page }) => {
+  test('专辑默认折叠，展开后展示专辑与曲目', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
     await expect(page.getByText('开拓专辑').first()).toBeVisible()
+    await expect(page.getByText('生之泥壤')).toHaveCount(0)
+    await expandAlbum(page, '开拓专辑')
     await expect(page.getByText('生之泥壤').first()).toBeVisible()
   })
 
   test('点击曲目播放后面板显示曲目名', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
+    await expandAlbum(page, '开拓专辑')
     await page.locator('button[aria-label="播放"]').first().click()
     await expect(page.locator('aside').getByText('生之泥壤')).toBeVisible({ timeout: 10000 })
   })
@@ -34,20 +41,40 @@ test.describe('音乐播放与全局控制中心 (Music Player)', () => {
   test('404 曲目按钮置灰', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('工业专辑'), { timeout: 20000 })
+    await expandAlbum(page, '工业专辑')
     await expect(page.locator('button[aria-label="播放"][disabled]').first()).toBeVisible({ timeout: 15000 })
   })
 
-  test('播放列表页展示播放队列区与播放列表区', async ({ page }) => {
+  test('音乐页展示播放队列区、地图音频与专辑列表区', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
     await expect(page.locator('main [data-testid="play-queue"]')).toBeVisible()
     await expect(page.locator('main').getByText('播放队列')).toBeVisible()
-    await expect(page.locator('main').getByText('播放列表')).toBeVisible()
+    await expect(page.locator('main').getByText('地图音频')).toBeVisible()
+    await expect(page.locator('main').getByText('专辑列表')).toBeVisible()
+  })
+
+  test('地图音频按 levelId 折叠展开并展示飞船音乐与各模式曲目', async ({ page }) => {
+    await page.goto('/archive/music')
+    await page.waitForFunction(() => document.body.textContent?.includes('O.M.V.帝江号'), { timeout: 20000 })
+    const levelButton = page.locator('main section button', { hasText: 'O.M.V.帝江号' }).first()
+    await expect(levelButton).toHaveAttribute('aria-expanded', 'false')
+    await levelButton.click()
+    await expect(levelButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('main').getByText('飞船音乐')).toBeVisible({ timeout: 15000 })
+    await expect(page.locator('main').getByText('空天视线')).toBeVisible()
+    await expect(page.locator('main').getByText('探索 #925010261')).toBeVisible()
+    await expect(page.locator('main').getByText('战斗 #134571223')).toBeVisible()
+    const spaceshipRow = page.locator('main li', { hasText: '空天视线' }).first()
+    await expect(spaceshipRow.locator('img')).toHaveAttribute('src', /itemicon\/item_spaceship_music\.png/)
+    await spaceshipRow.locator('button[aria-label="播放"]').click()
+    await expect(page.locator('aside').getByText('空天视线')).toBeVisible({ timeout: 10000 })
   })
 
   test('播放曲目后页面队列区与面板浮层同步显示队列', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
+    await expandAlbum(page, '开拓专辑')
     await page.locator('button[aria-label="播放"]').first().click()
     await expect(page.locator('aside').getByText('生之泥壤')).toBeVisible({ timeout: 10000 })
     // 页面播放队列区同步显示当前曲目
@@ -63,6 +90,7 @@ test.describe('音乐播放与全局控制中心 (Music Player)', () => {
   test('面板可切换播放循环模式（列表循环→列表随机→单曲循环）', async ({ page }) => {
     await page.goto('/archive/music')
     await page.waitForFunction(() => document.body.textContent?.includes('开拓专辑'), { timeout: 20000 })
+    await expandAlbum(page, '开拓专辑')
     await page.locator('button[aria-label="播放"]').first().click()
     await expect(page.locator('aside').getByText('生之泥壤')).toBeVisible({ timeout: 10000 })
     // 默认列表循环 → 点击依次为列表随机、单曲循环、回到列表循环

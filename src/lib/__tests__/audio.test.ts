@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getAudioUrl, checkAudioUrl, clearAudioUrlCache } from '../audio'
+import { getAudioUrl, getMapMusicUrl, checkAudioUrl, clearAudioUrlCache } from '../audio'
 
 describe('getAudioUrl', () => {
   it('should build chinese URL for CN locale', () => {
@@ -38,6 +38,17 @@ describe('getAudioUrl', () => {
     )
     expect(getAudioUrl('vo_001', 'DE')).toBe(
       'https://endfield-assets.fffdan.com/audios/dialogs/vo/english/vo_001',
+    )
+  })
+})
+
+describe('getMapMusicUrl', () => {
+  it('builds wem mp3 URL', () => {
+    expect(getMapMusicUrl(134571223)).toBe(
+      'https://endfield-assets.fffdan.com/audios/pck/wem/134571223/mp3',
+    )
+    expect(getMapMusicUrl('925010261')).toBe(
+      'https://endfield-assets.fffdan.com/audios/pck/wem/925010261/mp3',
     )
   })
 })

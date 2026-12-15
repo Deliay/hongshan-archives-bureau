@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "임무 요약 불러오는 중…",
     "fetchingTableIndex": "인덱스 불러오는 중…",
     "fetchingText": "텍스트를 불러오는 중…",
-    "fetchingVersion": "버전 정보를 불러오는 중…"
+    "fetchingVersion": "버전 정보를 불러오는 중…",
+    "fetchingMapMusic": "맵 오디오 불러오는 중…",
+    "fetchingMapMusicDetail": "맵 오디오 상세 정보 불러오는 중…"
   },
   "equipment": {
     "sortByRarity": "희귀도별 정렬",
@@ -491,7 +493,6 @@
     "title": "음악 플레이어",
     "play": "재생",
     "pause": "일시 정지",
-    "playlists": "재생 목록",
     "previous": "이전 곡",
     "modeLoop": "전체 반복",
     "modeShuffle": "무작위 재생",
@@ -501,7 +502,15 @@
     "unavailable": "오디오를 사용할 수 없습니다",
     "voice": "스토리 보이스",
     "clear": "비우기",
-    "empty": "재생 중인 항목 없음"
+    "empty": "재생 중인 항목 없음",
+    "albums": "앨범 목록",
+    "mapAudio": "맵 오디오",
+    "spaceshipMusic": "우주선 음악",
+    "modeExploring": "탐험",
+    "modeCombat": "전투",
+    "modeBoss": "보스",
+    "modeFactory": "기지",
+    "modeCustom": "사용자 지정"
   },
   "map": {
     "groupOther": "기타 지역",

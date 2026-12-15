@@ -413,7 +413,9 @@
     "fetchingMissionBrief": "Загрузка краткого описания заданий…",
     "fetchingTableIndex": "Загрузка индекса…",
     "fetchingText": "Получение текста…",
-    "fetchingVersion": "Получение информации о версии…"
+    "fetchingVersion": "Получение информации о версии…",
+    "fetchingMapMusic": "Загрузка аудио карт…",
+    "fetchingMapMusicDetail": "Загрузка подробностей аудио карты…"
   },
   "equipment": {
     "sortByRarity": "Сортировать по редкости",
@@ -491,7 +493,6 @@
     "title": "Музыкальный плеер",
     "play": "Воспроизвести",
     "pause": "Пауза",
-    "playlists": "Плейлисты",
     "previous": "Предыдущий трек",
     "modeLoop": "Повтор списка",
     "modeShuffle": "Вперемешку",
@@ -501,7 +502,15 @@
     "unavailable": "Аудио недоступно",
     "voice": "Голос сюжета",
     "clear": "Очистить",
-    "empty": "Ничего не воспроизводится"
+    "empty": "Ничего не воспроизводится",
+    "albums": "Список альбомов",
+    "mapAudio": "Аудио карт",
+    "spaceshipMusic": "Музыка корабля",
+    "modeExploring": "Исследование",
+    "modeCombat": "Бой",
+    "modeBoss": "Босс",
+    "modeFactory": "Производство",
+    "modeCustom": "Особое"
   },
   "map": {
     "groupOther": "Прочие регионы",
