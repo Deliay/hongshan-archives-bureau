@@ -6,7 +6,7 @@ import { useI18n } from '../i18n'
 import { searchArchive, enrichResults } from '../lib/search'
 import type { SearchArchiveOptions, LightweightResult } from '../lib/search'
 import type { Operator, OperatorDetailData, CharacterAttributeSet, BreakCostNode, TalentNode, WeaponRecommendation, SkillGroup, SkillCondition, SkillPatchData, SkillLevelUpCost, FactorySkill, PotentialLevel, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, Race, RaceMember, Faction, FactionMember, UseArchiveSearchResult, SearchResult, SearchEntity, EquipDetail, EnhanceMaterialGroup, EnhanceMaterialItem, Activity, StoryRecapScene, StoryRecapChapter, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, PrtsItemDetail, BakerChat, BakerTopic, MissionRuntime, MusicAlbum, MapMusicSummary, MapMusicDetail, MusicTrackDetail } from '../lib/types'
-import { adaptOperator, adaptWeapon, adaptEnemy, adaptItem, adaptEquip, adaptSuit, adaptEquipFormula, adaptGem, adaptDocument, adaptArea, adaptActivity, resolveI18n, resolveRuntimeText, ASSET_BASE, adaptRecapScene, adaptRecapFallbackScene, buildRecapChaptersFromMissions, buildMissionNameMapFromBrief, resolveLevelMapId, adaptPrtsCategory, adaptPrtsVolume, adaptPrtsItem, adaptBakerChat, adaptMissionRuntime, extractMissionIds, buildDialogLines, adaptMusicAlbums, adaptMapMusicList, adaptMapMusicDetail } from '../lib/adapter'
+import { adaptOperator, adaptWeapon, adaptEnemy, adaptItem, adaptEquip, adaptSuit, adaptEquipFormula, adaptGem, adaptDocument, adaptArea, adaptActivity, resolveI18n, resolveRuntimeText, ASSET_BASE, adaptRecapScene, adaptRecapFallbackScene, buildRecapChaptersFromMissions, buildMissionNameMapFromBrief, resolveLevelMapId, adaptPrtsCategory, adaptPrtsVolume, adaptPrtsItem, adaptBakerChat, adaptMissionRuntime, extractMissionIds, buildDialogLines, adaptMusicAlbums, adaptMapMusicList, adaptMapMusicDetail, adaptMultiplayerEmojis } from '../lib/adapter'
 import type { ActivityStageDetail, EnemySummary, DungeonDetail, StageDetailContext } from '../lib/missionConditionNames'
 import { buildEnemySummary, buildDungeonDetail, buildStageDetail } from '../lib/missionConditionNames'
 import { formatBlackboard } from '../lib/formatText'
@@ -338,7 +338,7 @@ export function useOperatorDetail(id: string): UseDataResult<OperatorDetailData>
     const raw = rawData[dataId] ?? rawData[id]
     if (!raw) throw new Error(`Operator ${id} not found`)
 
-    const [growthRaw, growthI18n, wpnRaw, skillPatchRaw, skillPatchI18n, spaceshipCharRaw, spaceshipSkillRaw, spaceshipI18n, skillConditionRaw, skillConditionI18n, potentialTalentEffectRaw, potentialTalentEffectI18n, potentialRaw, potentialI18n] = await Promise.all([
+    const [growthRaw, growthI18n, wpnRaw, skillPatchRaw, skillPatchI18n, spaceshipCharRaw, spaceshipSkillRaw, spaceshipI18n, skillConditionRaw, skillConditionI18n, potentialTalentEffectRaw, potentialTalentEffectI18n, potentialRaw, potentialI18n, emojiTabRaw, emojiInfoRaw, emojiI18n] = await Promise.all([
       getCachedData<Record<string, any>>('CharGrowthTable', () => fetchTableAll('CharGrowthTable')).then(r => r[dataId]),
       getTableI18nDict('CharGrowthTable', locale).catch(() => ({}) as Record<string, string>),
       getCachedData<Record<string, any>>('CharWpnRecommendTable', () => fetchTableAll('CharWpnRecommendTable')).then(r => r[dataId]).catch(() => null),
@@ -353,6 +353,9 @@ export function useOperatorDetail(id: string): UseDataResult<OperatorDetailData>
       getTableI18nDict('PotentialTalentEffectTable', locale).catch(() => ({}) as Record<string, string>),
       getCachedData<Record<string, any>>('CharacterPotentialTable', () => fetchTableAll('CharacterPotentialTable')).then(r => r[id]).catch(() => null),
       getTableI18nDict('CharacterPotentialTable', locale).catch(() => ({}) as Record<string, string>),
+      getCachedData<Record<string, any>>('MultiplayerEmojiTabTable', () => fetchTableAll('MultiplayerEmojiTabTable')).catch(() => ({}) as Record<string, any>),
+      getCachedData<Record<string, any>>('MultiplayerEmojiInfoTable', () => fetchTableAll('MultiplayerEmojiInfoTable')).catch(() => ({}) as Record<string, any>),
+      getTableI18nDict('MultiplayerEmojiInfoTable', locale).catch(() => ({}) as Record<string, string>),
     ])
 
     const op = adaptOperator(raw, i18nMap, profMap, elemMap, tagMap, attrMap, raceMap, blocMap)
@@ -554,7 +557,9 @@ export function useOperatorDetail(id: string): UseDataResult<OperatorDetailData>
       }
     }
 
-    return { op, attributes, breakCostMap, talentNodeMap, wpnRecommend, skillGroups, skillLevelUp, skillPatchMap, factorySkills, skillConditions, potentialLevels }
+    const emojis = adaptMultiplayerEmojis(emojiTabRaw, emojiInfoRaw, emojiI18n, id)
+
+    return { op, attributes, breakCostMap, talentNodeMap, wpnRecommend, skillGroups, skillLevelUp, skillPatchMap, factorySkills, skillConditions, potentialLevels, emojis }
   }, [locale, id])
 }
 

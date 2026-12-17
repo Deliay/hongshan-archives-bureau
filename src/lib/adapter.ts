@@ -1,4 +1,4 @@
-import type { Operator, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, EquipAttr, RecipeEntry, Activity, ActivityGroup, ActivityStatus, ActivityTimeRange, StoryRecapScene, StoryRecapChapter, StoryRecapMission, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, BakerChat, BakerMessage, MissionRuntime, MissionQuest, MissionQuestObjective, MissionQuestTreeNode, MusicAlbum, MusicTrack, MapMusicSummary, MapMusicDetail, MapMusicMode, MapMusicTrack } from './types'
+import type { Operator, Weapon, Enemy, Item, Equip, Suit, Gem, StoryDocument, Area, EquipAttr, RecipeEntry, Activity, ActivityGroup, ActivityStatus, ActivityTimeRange, StoryRecapScene, StoryRecapChapter, StoryRecapMission, DialogLine, PrtsCategory, PrtsVolume, PrtsItem, BakerChat, BakerMessage, MissionRuntime, MissionQuest, MissionQuestObjective, MissionQuestTreeNode, MusicAlbum, MusicTrack, MapMusicSummary, MapMusicDetail, MapMusicMode, MapMusicTrack, MultiplayerEmoji } from './types'
 import { renderMissionCondition } from './missionCondition'
 import { ACTIVITY_TYPE_GROUPS, SNS_DIALOG_CONTENT_TYPE } from '../data/constants'
 import { onCdnChange } from './cdn'
@@ -71,6 +71,62 @@ export function adaptOperator(
     race: raceMap?.[charId] ?? '',
     faction: blocMap?.[charId] ?? '',
   }
+}
+
+export function extractOperatorShortName(charId: string): string {
+  const parts = charId.split('_')
+  return parts.length >= 3 ? parts[2] : ''
+}
+
+export function buildCommvoVoId(charId: string, interjectionId: string): string {
+  const shortName = extractOperatorShortName(charId)
+  if (!shortName || !interjectionId) return ''
+  return `au_dlg_commvo_${shortName}_${interjectionId}`
+}
+
+export function adaptMultiplayerEmojis(
+  tabRaw: Record<string, any> | null | undefined,
+  infoRaw: Record<string, any> | null | undefined,
+  i18nMap?: Record<string, string>,
+  charId = '',
+): MultiplayerEmoji[] {
+  const info = infoRaw ?? {}
+  const orderedIds: string[] = []
+  const seen = new Set<string>()
+
+  const tabs = Object.values(tabRaw ?? {}).sort((a, b) => (a?.sortId ?? 0) - (b?.sortId ?? 0))
+  for (const tab of tabs) {
+    for (const id of tab?.emojiIds ?? []) {
+      if (typeof id !== 'string' || seen.has(id)) continue
+      seen.add(id)
+      orderedIds.push(id)
+    }
+  }
+
+  if (orderedIds.length === 0) {
+    for (const raw of Object.values(info).sort((a, b) => (a?.sortId ?? 0) - (b?.sortId ?? 0))) {
+      const id = raw?.emojiId
+      if (typeof id !== 'string' || seen.has(id)) continue
+      seen.add(id)
+      orderedIds.push(id)
+    }
+  }
+
+  const emojis: MultiplayerEmoji[] = []
+  for (const id of orderedIds) {
+    const raw = info[id]
+    if (!raw) continue
+    const interjectionIds: string[] = (raw.interjectionIds ?? []).filter((v: unknown): v is string => typeof v === 'string' && v.length > 0)
+    const iconName = raw.emojiIcon ?? raw.emojiId ?? id
+    emojis.push({
+      id,
+      name: resolveI18n(raw.emojiDesc, i18nMap) || id,
+      iconUrl: iconName ? getSpriteUrl(`multiplayer/emoji/${iconName}`) : '',
+      interjectionIds,
+      voIds: interjectionIds.map(interjectionId => buildCommvoVoId(charId, interjectionId)).filter(Boolean),
+    })
+  }
+  return emojis
 }
 
 export function adaptWeapon(raw: any, itemRaw: any, i18nMap?: Record<string, string>, itemI18nMap?: Record<string, string>, weaponTypeNameMap?: Record<number, string>): Weapon {

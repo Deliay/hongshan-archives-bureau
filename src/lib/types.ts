@@ -124,6 +124,15 @@ export interface OperatorDetailData {
   factorySkills: FactorySkill[]
   skillConditions: Record<string, SkillCondition>
   potentialLevels: PotentialLevel[]
+  emojis: MultiplayerEmoji[]
+}
+
+export interface MultiplayerEmoji {
+  id: string
+  name: string
+  iconUrl: string
+  interjectionIds: string[]
+  voIds: string[]
 }
 
 export interface Operator {

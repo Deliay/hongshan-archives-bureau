@@ -1,8 +1,6 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { getAudioUrl } from '../lib/audio'
-
-let currentAudio: HTMLAudioElement | null = null
-let currentSetPlaying: ((v: boolean) => void) | null = null
+import { playVoiceUrl, stopActiveVoice } from '../lib/voicePlayback'
 
 interface VoicePlayerProps {
   voId: string
@@ -11,54 +9,16 @@ interface VoicePlayerProps {
 
 export default function VoicePlayer({ voId, locale }: VoicePlayerProps) {
   const [playing, setPlaying] = useState(false)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-
-  const stopOther = useCallback(() => {
-    if (currentAudio && currentAudio !== audioRef.current) {
-      currentAudio.pause()
-      currentAudio.currentTime = 0
-      currentSetPlaying?.(false)
-      currentAudio = null
-      currentSetPlaying = null
-    }
-  }, [])
 
   const toggle = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(getAudioUrl(voId, locale))
-      audioRef.current.addEventListener('ended', () => {
-        setPlaying(false)
-        if (currentAudio === audioRef.current) {
-          currentAudio = null
-          currentSetPlaying = null
-        }
-      })
-      audioRef.current.addEventListener('error', () => {
-        setPlaying(false)
-        if (currentAudio === audioRef.current) {
-          currentAudio = null
-          currentSetPlaying = null
-        }
-      })
-    }
-
     if (playing) {
-      audioRef.current.pause()
+      stopActiveVoice()
       setPlaying(false)
-      if (currentAudio === audioRef.current) {
-        currentAudio = null
-        currentSetPlaying = null
-      }
-    } else {
-      stopOther()
-      audioRef.current.play().catch(() => {
-        setPlaying(false)
-      })
-      setPlaying(true)
-      currentAudio = audioRef.current
-      currentSetPlaying = setPlaying
+      return
     }
-  }, [playing, voId, locale, stopOther])
+    playVoiceUrl(getAudioUrl(voId, locale), () => setPlaying(false))
+    setPlaying(true)
+  }, [playing, voId, locale])
 
   return (
     <button
