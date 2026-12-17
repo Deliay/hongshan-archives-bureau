@@ -3551,6 +3551,22 @@
     "ID": "Atribut utama",
     "IT": "Attributo principale"
   },
+  "operator.multiplayerEmoji": {
+    "CN": "联机表情",
+    "TC": "聯機表情",
+    "EN": "Multiplayer Emotes",
+    "JP": "マルチプレイエモート",
+    "KR": "멀티플레이 이모트",
+    "RU": "Эмоции в мультиплеере",
+    "MX": "Emoticons multijugador",
+    "BR": "Emotes multijogador",
+    "DE": "Multiplayer-Emotes",
+    "FR": "Émotes multijoueur",
+    "VN": "Biểu cảm đa người chơi",
+    "TH": "อีโมตผู้เล่นหลายคน",
+    "ID": "Emote multipemain",
+    "IT": "Emote multigiocatore"
+  },
   "operator.profileRecords": {
     "CN": "档案记录",
     "TC": "檔案記錄",

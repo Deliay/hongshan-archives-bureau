@@ -15,6 +15,7 @@ import { formatBlackboard } from '../../lib/formatText'
 import type { SkillGroup, SkillPatchData } from '../../lib/types'
 import PotentialSection from './PotentialSection'
 import VoicePlayer from '../../components/VoicePlayer'
+import MultiplayerEmojiSection from '../../components/Operators/MultiplayerEmojiSection'
 
 const SKILL_TYPE_LABELS: Record<number, string> = {
   0: 'operator.skillType.0',
@@ -342,6 +343,14 @@ export default function OperatorDetail() {
               </div>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* 联机表情 */}
+      {detail.emojis.length > 0 && (
+        <section>
+          <h3 className="text-sm font-medium text-archive-gold mb-3">{t('operator.multiplayerEmoji')}</h3>
+          <MultiplayerEmojiSection emojis={detail.emojis} locale={locale} />
         </section>
       )}
     </div>

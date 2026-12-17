@@ -238,6 +238,7 @@
     "groupByRace": "종족",
     "groupByRarity": "희귀도",
     "mainAttr": "주능력",
+    "multiplayerEmoji": "멀티플레이 이모트",
     "profileRecords": "아카이브 기록",
     "rarityLevel": "희귀도 {{level}}",
     "skill": "스킬",

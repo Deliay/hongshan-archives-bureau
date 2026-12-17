@@ -26,6 +26,15 @@ type: Permanent
 | TagGroupDataTable | group ID | `tagGroupName`, `desc` | 标签分组 |
 | CharacterTagTable | `charId` | `raceTagId`, `blocTagId`, `dispositionTagIds[]`, `hobbyTagIds[]`, `expertTagIds[]`, `giftPreferTagId[]` | 干员标签映射 |
 | CharacterTagDesTable | `charId` | `tagDesc` map | 干员专属标签描述 |
+| MultiplayerEmojiTabTable | `emojiTabId` | `emojiIds[]`, `sortId` | 联机表情页签及排序 |
+| MultiplayerEmojiInfoTable | `emojiId` | `emojiDesc`, `emojiIcon`, `interjectionIds[]`, `sortId` | 联机表情文案、图标与语气词 ID |
+
+联机表情语音复用干员通用语气词 `commvo`：
+
+- 语音 ID：`au_dlg_commvo_{shortName}_{interjectionId}`，其中 `shortName` 取干员自身 `charId`（`chr_XXXX_{shortName}`）的第 3 段。
+- 同一表情配置多个 `interjectionIds` 时随机选取其一。
+- 图标：`ui/sprites/multiplayer/emoji/{emojiIcon}.png`（`emojiIcon` 形如 `multiplayer_emoji_001`，不是 `emojiId`）。
+- 管理员映射干员必须用路由传入的自身 ID 提取 `shortName`（如 `chr_0002_endminm` → `endminm`），不能使用 `CharacterTable` 内容映射后的 `chr_9000_endmin`。
 
 ## 武器与物品
 
