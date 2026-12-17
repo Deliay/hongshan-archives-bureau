@@ -11,6 +11,7 @@ import {
   sourceLabel,
   CDN_LIST,
   DIRECT_BASE,
+  ENDFIELD_ASSETS_BASE,
   MIRROR_LIST,
   SOURCE_AUTO,
   resetCdnForTest,
@@ -65,6 +66,22 @@ describe('cdn', () => {
       expect(getCdnBase()).toBe(DIRECT_BASE)
       expect(getJsonCdnBase()).toBe(MIRROR_LIST[1])
       expect(getSource()).toBe(SOURCE_AUTO)
+    })
+
+    it('applies a 2x latency factor to endfield-assets during auto selection', async () => {
+      fetchMock.mockImplementation(delayFor([150, 400, 500, 100, 600]))
+
+      const base = await resolveCdnBase()
+      expect(base).toBe(MIRROR_LIST[0])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
+    })
+
+    it('selects endfield-assets only when other sources are more than 2x slower', async () => {
+      fetchMock.mockImplementation(delayFor([300, 500, 700, 100, 800]))
+
+      const base = await resolveCdnBase()
+      expect(base).toBe(ENDFIELD_ASSETS_BASE)
+      expect(getJsonCdnBase()).toBe(ENDFIELD_ASSETS_BASE)
     })
 
     it('should never route json to the direct source', async () => {
