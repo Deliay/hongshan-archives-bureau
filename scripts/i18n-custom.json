@@ -7423,6 +7423,22 @@
     "ID": "Jeda",
     "IT": "Pausa"
   },
+  "musicPlayer.buffering": {
+    "CN": "缓冲中",
+    "TC": "緩衝中",
+    "EN": "Buffering",
+    "JP": "バッファリング中",
+    "KR": "버퍼링 중",
+    "RU": "Буферизация",
+    "MX": "Cargando búfer",
+    "BR": "Carregando buffer",
+    "DE": "Puffern",
+    "FR": "Mise en mémoire tampon",
+    "VN": "Đang đệm",
+    "TH": "กำลังบัฟเฟอร์",
+    "ID": "Memuat buffer",
+    "IT": "Caricamento in corso"
+  },
   "musicPlayer.previous": {
     "CN": "上一首",
     "TC": "上一首",

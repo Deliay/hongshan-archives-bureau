@@ -494,6 +494,7 @@
     "title": "Music Player",
     "play": "Play",
     "pause": "Pause",
+    "buffering": "Buffering",
     "previous": "Previous",
     "modeLoop": "Repeat All",
     "modeShuffle": "Shuffle",

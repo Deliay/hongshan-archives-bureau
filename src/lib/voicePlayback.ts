@@ -6,6 +6,12 @@ interface ActiveVoice {
   stop: (notify: boolean) => void
 }
 
+export interface VoicePlaybackOptions {
+  onBuffering?: () => void
+  onPlaying?: () => void
+  onStop?: () => void
+}
+
 let activeVoice: ActiveVoice | null = null
 
 export function stopActiveVoice(): void {
@@ -15,7 +21,7 @@ export function stopActiveVoice(): void {
   current.stop(true)
 }
 
-export function playVoiceUrl(url: string, onStop: () => void): VoicePlaybackHandle {
+export function playVoiceUrl(url: string, options: VoicePlaybackOptions = {}): VoicePlaybackHandle {
   stopActiveVoice()
   const audio = new Audio(url)
   let finalized = false
@@ -30,16 +36,34 @@ export function playVoiceUrl(url: string, onStop: () => void): VoicePlaybackHand
       } catch {
       }
       audio.currentTime = 0
-      if (notify) onStop()
+      if (notify) options.onStop?.()
     },
   }
 
+  const notifyBuffering = () => {
+    if (!finalized) options.onBuffering?.()
+  }
+
+  const notifyPlaying = () => {
+    if (!finalized) options.onPlaying?.()
+  }
+
   activeVoice = handle
+  audio.addEventListener('playing', notifyPlaying)
+  audio.addEventListener('waiting', notifyBuffering)
+  audio.addEventListener('stalled', notifyBuffering)
   audio.addEventListener('ended', () => handle.stop(true))
   audio.addEventListener('error', () => handle.stop(true))
-  audio.play().catch(() => {
-    if (activeVoice === handle) handle.stop(true)
-  })
+
+  options.onBuffering?.()
+  const result = audio.play()
+  if (result && typeof result.then === 'function') {
+    result.then(() => {
+      if (activeVoice === handle) notifyPlaying()
+    }).catch(() => {
+      if (activeVoice === handle) handle.stop(true)
+    })
+  }
 
   return {
     stop: () => handle.stop(true),

@@ -9,6 +9,7 @@ import { ListSkeleton } from '../../components/ui/ListSkeleton'
 import QueueList from '../../components/Music/QueueList'
 import MapMusicAlbum from '../../components/Music/MapMusicAlbum'
 import { PlayIcon, PlayingIndicator } from '../../components/Music/MusicIcons'
+import BufferingIndicator from '../../components/ui/BufferingIndicator'
 import type { MusicTrack } from '../../lib/types'
 
 function formatDuration(sec: number): string {
@@ -25,7 +26,7 @@ export default function MusicPlaylistPage() {
   const { t } = useI18n()
   const { data: albums, loading, error } = useMusicAlbums()
   const { data: mapMusic, loading: mapLoading, error: mapError } = useMapMusicList()
-  const { queue, currentIndex, playing, soloTrack } = useMusicPlayer()
+  const { queue, currentIndex, playing, buffering, soloTrack } = useMusicPlayer()
   const [availability, setAvailability] = useState<Record<string, boolean>>({})
   const [expandedAlbums, setExpandedAlbums] = useState<Set<string>>(new Set())
   const currentId = !soloTrack && currentIndex >= 0 ? queue[currentIndex]?.id : null
@@ -136,7 +137,11 @@ export default function MusicPlaylistPage() {
                         >
                           {track.name}
                         </Link>
-                        {isCurrent && playing && <PlayingIndicator />}
+                        {isCurrent && buffering ? (
+                          <BufferingIndicator label={t('musicPlayer.buffering')} className="shrink-0 text-[10px] text-archive-gold" />
+                        ) : (
+                          isCurrent && playing && <PlayingIndicator />
+                        )}
                         <span className="text-xs font-mono text-archive-lead shrink-0">{formatDuration(track.duration)}</span>
                         <button
                           type="button"

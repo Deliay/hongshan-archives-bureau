@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import MultiplayerEmojiSection from './MultiplayerEmojiSection'
+import { I18nProvider } from '../../i18n'
 import { stopActiveVoice } from '../../lib/voicePlayback'
 import type { MultiplayerEmoji } from '../../lib/types'
 
@@ -57,6 +58,14 @@ const EMOJIS: MultiplayerEmoji[] = [
   },
 ]
 
+function renderSection(emojis: MultiplayerEmoji[]) {
+  return render(
+    <I18nProvider locale="CN">
+      <MultiplayerEmojiSection emojis={emojis} locale="CN" />
+    </I18nProvider>,
+  )
+}
+
 describe('MultiplayerEmojiSection', () => {
   beforeEach(() => {
     cleanup()
@@ -71,7 +80,7 @@ describe('MultiplayerEmojiSection', () => {
   })
 
   it('renders emoji icons and labels', () => {
-    render(<MultiplayerEmojiSection emojis={EMOJIS} locale="CN" />)
+    renderSection(EMOJIS)
     expect(screen.getByRole('button', { name: '你好' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '厉害啊' })).toBeTruthy()
     expect(screen.getByText('你好')).toBeTruthy()
@@ -80,7 +89,7 @@ describe('MultiplayerEmojiSection', () => {
   })
 
   it('clicking an emoji plays its voice and clears playing state on ended', () => {
-    render(<MultiplayerEmojiSection emojis={EMOJIS} locale="CN" />)
+    renderSection(EMOJIS)
     const button = screen.getByRole('button', { name: '你好' })
     fireEvent.click(button)
     expect(MockAudio.instances).toHaveLength(1)
@@ -93,8 +102,25 @@ describe('MultiplayerEmojiSection', () => {
     expect(button.getAttribute('aria-pressed')).toBe('false')
   })
 
+  it('shows buffering state on the emoji while its voice is loading and clears when playing', () => {
+    renderSection(EMOJIS)
+    const button = screen.getByRole('button', { name: '你好' })
+    fireEvent.click(button)
+    act(() => {
+      MockAudio.instances[0].fire('waiting')
+    })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByText('缓冲中')).toBeTruthy()
+    act(() => {
+      MockAudio.instances[0].fire('playing')
+    })
+    expect(button.getAttribute('aria-busy')).toBe('false')
+    expect(screen.queryByText('缓冲中')).toBeNull()
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('clicking another emoji stops the previous voice', () => {
-    render(<MultiplayerEmojiSection emojis={EMOJIS} locale="CN" />)
+    renderSection(EMOJIS)
     fireEvent.click(screen.getByRole('button', { name: '你好' }))
     const first = MockAudio.instances[0]
     fireEvent.click(screen.getByRole('button', { name: '厉害啊' }))
@@ -107,13 +133,13 @@ describe('MultiplayerEmojiSection', () => {
 
   it('randomly picks one of multiple interjection voIds', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.75)
-    render(<MultiplayerEmojiSection emojis={EMOJIS} locale="CN" />)
+    renderSection(EMOJIS)
     fireEvent.click(screen.getByRole('button', { name: '厉害啊' }))
     expect(MockAudio.instances[0].src).toContain('/au_dlg_commvo_chen_praise_01')
   })
 
   it('disables emojis without voice ids', () => {
-    render(<MultiplayerEmojiSection emojis={EMOJIS} locale="CN" />)
+    renderSection(EMOJIS)
     const button = screen.getByRole('button', { name: '无语音' }) as HTMLButtonElement
     expect(button.disabled).toBe(true)
     fireEvent.click(button)
@@ -121,7 +147,7 @@ describe('MultiplayerEmojiSection', () => {
   })
 
   it('shows fallback when emoji icon fails to load', () => {
-    render(<MultiplayerEmojiSection emojis={[EMOJIS[0]]} locale="CN" />)
+    renderSection([EMOJIS[0]])
     const img = document.querySelector('img')!
     fireEvent.error(img)
     expect(screen.getByText('?')).toBeTruthy()

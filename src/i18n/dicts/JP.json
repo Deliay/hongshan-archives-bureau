@@ -494,6 +494,7 @@
     "title": "音楽プレイヤー",
     "play": "再生",
     "pause": "一時停止",
+    "buffering": "バッファリング中",
     "previous": "前の曲",
     "modeLoop": "全曲リピート",
     "modeShuffle": "シャッフル再生",

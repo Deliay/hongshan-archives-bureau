@@ -5,6 +5,7 @@ import { useLocale } from '../../lib/locale'
 import { RichText } from '../../lib/richText'
 import { getAudioUrl, checkAudioUrl } from '../../lib/audio'
 import { useDialogAudio, playFrom, togglePlay, type DialogAudioTrack } from '../../lib/dialogAudio'
+import BufferingIndicator from '../../components/ui/BufferingIndicator'
 
 export function DialogScript({ dlgKey }: { dlgKey: string }) {
   const { t } = useI18n()
@@ -68,10 +69,11 @@ export function DialogScript({ dlgKey }: { dlgKey: string }) {
 }
 
 function LinePlayButton({ lineKey, voId, tracks }: { lineKey: string; voId: string; tracks: DialogAudioTrack[] }) {
-  const { tracks: globalTracks, currentIndex, playing } = useDialogAudio()
+  const { tracks: globalTracks, currentIndex, playing, buffering } = useDialogAudio()
   const currentVoId = globalTracks[currentIndex]?.voId
   const isCurrent = currentVoId === voId
   const isPlaying = isCurrent && playing
+  const isBuffering = isCurrent && buffering
 
   const handleClick = () => {
     if (isCurrent) {
@@ -88,9 +90,12 @@ function LinePlayButton({ lineKey, voId, tracks }: { lineKey: string; voId: stri
       onClick={handleClick}
       className="w-5 h-5 flex items-center justify-center rounded hover:bg-archive-border transition-colors"
       aria-label={isPlaying ? 'Pause' : 'Play'}
+      aria-busy={isBuffering}
       data-testid={`line-play-${lineKey}`}
     >
-      {isPlaying ? (
+      {isBuffering ? (
+        <BufferingIndicator className="w-3 h-3 text-archive-gold" />
+      ) : isPlaying ? (
         <svg className="w-3 h-3 text-archive-gold" viewBox="0 0 24 24" fill="currentColor">
           <rect x="6" y="4" width="4" height="16" />
           <rect x="14" y="4" width="4" height="16" />

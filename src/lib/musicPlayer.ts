@@ -26,6 +26,7 @@ export interface MusicPlayerState {
   queue: MusicQueueItem[]
   currentIndex: number
   playing: boolean
+  buffering: boolean
   currentTime: number
   duration: number
   playMode: PlayMode
@@ -43,6 +44,7 @@ let state: MusicPlayerState = {
   queue: [],
   currentIndex: -1,
   playing: false,
+  buffering: false,
   currentTime: 0,
   duration: 0,
   playMode: 'loop',
@@ -98,6 +100,17 @@ function setAudioTime(target: HTMLAudioElement, time: number) {
   }
 }
 
+function playAudio(target: HTMLAudioElement) {
+  const result = target.play()
+  if (result && typeof result.then === 'function') {
+    result.then(() => {
+      if (audio === target && state.playing) setState({ buffering: false })
+    }).catch(() => {
+      if (audio === target) setState({ playing: false, buffering: false })
+    })
+  }
+}
+
 function setupAudio(
   track: MusicQueueItem,
   options: {
@@ -122,6 +135,21 @@ function setupAudio(
   currentAudio.addEventListener('timeupdate', () => {
     if (audio === currentAudio) setState({ currentTime: currentAudio.currentTime })
   })
+  currentAudio.addEventListener('playing', () => {
+    if (audio === currentAudio) setState({ buffering: false })
+  })
+  currentAudio.addEventListener('waiting', () => {
+    if (audio === currentAudio && state.playing) setState({ buffering: true })
+  })
+  currentAudio.addEventListener('stalled', () => {
+    if (audio === currentAudio && state.playing) setState({ buffering: true })
+  })
+  currentAudio.addEventListener('seeking', () => {
+    if (audio === currentAudio && state.playing) setState({ buffering: true })
+  })
+  currentAudio.addEventListener('seeked', () => {
+    if (audio === currentAudio && state.playing) setState({ buffering: false })
+  })
   currentAudio.addEventListener('ended', () => {
     if (audio === currentAudio) options.onEnded()
   })
@@ -129,9 +157,10 @@ function setupAudio(
     if (audio === currentAudio) options.onError()
   })
   if (options.autoplay !== false) {
-    currentAudio.play().catch(() => {
-      if (audio === currentAudio) setState({ playing: false })
-    })
+    setState({ buffering: true })
+    playAudio(currentAudio)
+  } else {
+    setState({ buffering: false })
   }
 }
 
@@ -145,7 +174,7 @@ function playTrack(index: number, options?: { autoplay?: boolean; startTime?: nu
       const len = state.queue.length
       if (len === 0) {
         teardown()
-        setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+        setState({ currentIndex: -1, playing: false, buffering: false, currentTime: 0, duration: 0 })
         return
       }
       if (state.playMode === 'repeat') {
@@ -164,7 +193,7 @@ function playTrack(index: number, options?: { autoplay?: boolean; startTime?: nu
         setState({ currentIndex: next, currentTime: 0, duration: 0 })
       } else {
         teardown()
-        setState({ currentIndex: -1, playing: false, currentTime: 0, duration: 0 })
+        setState({ currentIndex: -1, playing: false, buffering: false, currentTime: 0, duration: 0 })
       }
     },
   })
@@ -178,7 +207,7 @@ function playSoloAudio(track: MusicQueueItem) {
     },
     onError: () => {
       teardown()
-      setState({ playing: false, currentTime: 0, duration: 0 })
+      setState({ playing: false, buffering: false, currentTime: 0, duration: 0 })
     },
   })
 }
@@ -198,7 +227,7 @@ export function playSoloTrack(track: MusicQueueItem) {
       duration: state.duration,
     }
   }
-  state = { ...state, soloTrack: track, playing: false, currentTime: 0, duration: 0 }
+  state = { ...state, soloTrack: track, playing: false, buffering: true, currentTime: 0, duration: 0 }
   playSoloAudio(track)
   setState({ playing: true })
 }
@@ -209,7 +238,7 @@ export function exitSoloTrack() {
   savedQueueState = null
   teardown()
   if (!saved || saved.queue.length === 0 || saved.currentIndex < 0 || saved.currentIndex >= saved.queue.length) {
-    setState({ soloTrack: null, playing: false, currentTime: 0, duration: 0 })
+    setState({ soloTrack: null, playing: false, buffering: false, currentTime: 0, duration: 0 })
     return
   }
   state = {
@@ -218,11 +247,12 @@ export function exitSoloTrack() {
     queue: saved.queue,
     currentIndex: saved.currentIndex,
     playing: false,
+    buffering: false,
     currentTime: saved.currentTime,
     duration: saved.duration,
   }
   playTrack(saved.currentIndex, { autoplay: false, startTime: saved.currentTime })
-  setState({ soloTrack: null, playing: false, currentTime: saved.currentTime, duration: saved.duration })
+  setState({ soloTrack: null, playing: false, buffering: false, currentTime: saved.currentTime, duration: saved.duration })
 }
 
 export function appendAndPlay(items: MusicQueueItem[]) {
@@ -261,12 +291,10 @@ export function togglePlay() {
   if (!audio) return
   if (state.playing) {
     audio.pause()
-    setState({ playing: false })
+    setState({ playing: false, buffering: false })
   } else {
-    audio.play().catch(() => {
-      setState({ playing: false })
-    })
-    setState({ playing: true })
+    setState({ playing: true, buffering: true })
+    playAudio(audio)
   }
 }
 
@@ -298,14 +326,14 @@ export function cyclePlayMode() {
 export function pauseMusic() {
   if (audio && state.playing) {
     audio.pause()
-    setState({ playing: false })
+    setState({ playing: false, buffering: false })
   }
 }
 
 export function stopMusic() {
   savedQueueState = null
   teardown()
-  setState({ queue: [], currentIndex: -1, playing: false, currentTime: 0, duration: 0, soloTrack: null })
+  setState({ queue: [], currentIndex: -1, playing: false, buffering: false, currentTime: 0, duration: 0, soloTrack: null })
 }
 
 export const clearQueue = stopMusic

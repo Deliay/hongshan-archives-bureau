@@ -197,4 +197,36 @@ describe('musicPlayer store', () => {
     expect(MockAudio.instances[0].src).toContain('au_x')
     expect(getMusicPlayerSnapshot().playing).toBe(true)
   })
+
+  it('新曲目加载时进入缓冲状态，playing/waiting 事件驱动缓冲切换', async () => {
+    appendAndPlay([track('m1')])
+    expect(getMusicPlayerSnapshot().buffering).toBe(true)
+    const audio = MockAudio.instances[0]
+    audio.emit('playing')
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+    audio.emit('waiting')
+    expect(getMusicPlayerSnapshot().buffering).toBe(true)
+    audio.emit('playing')
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+    await Promise.resolve()
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+  })
+
+  it('切歌与错误结束时同步更新缓冲状态', () => {
+    appendAndPlay([track('m1'), track('m2')])
+    MockAudio.instances[0].emit('playing')
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+    MockAudio.instances[0].emit('error')
+    expect(getMusicPlayerSnapshot().currentIndex).toBe(1)
+    expect(getMusicPlayerSnapshot().buffering).toBe(true)
+    MockAudio.instances[MockAudio.instances.length - 1].emit('error')
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+  })
+
+  it('暂停时清除缓冲状态', () => {
+    appendAndPlay([track('m1')])
+    expect(getMusicPlayerSnapshot().buffering).toBe(true)
+    togglePlay()
+    expect(getMusicPlayerSnapshot().buffering).toBe(false)
+  })
 })
