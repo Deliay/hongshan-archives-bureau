@@ -57,7 +57,7 @@ scripts/               构建与数据处理脚本
 | 资源基地址 | `getApiBase()`（`adapter.ts` 的 `ASSET_BASE` 同源） | `/table/**`、`/i18n/**`、`/audios/**`、`/vfs/Bundle/**`、`/version` |
 | JSON 基地址 | `getJsonApiBase()` | `/vfs/JsonData/**`（任务、地图） |
 
-源站选择存在 localStorage 的 `cdn:source`，默认 `auto`：资源基地址在全部源站中取最快、JSON 基地址只在镜像中取最快；自动测速时 `endfield-assets` 的延迟按 2 倍计算，即其他源站延迟需大于其 2 倍时才会选用 `endfield-assets`；手动选中直连时 JSON 仍走镜像自动选路；手动选中镜像时两者都用该镜像。新增接口时必须确认直连源站是否支持，不支持则走 JSON 基地址。
+源站选择存在 localStorage 的 `cdn:source`，默认 `auto`：资源基地址在全部源站中选取、JSON 基地址只在镜像中选取。自动模式先并发请求各源站 `/version`（格式 `initial_{a}-{b}_main_{c}-{d}`），按 `a+c` 降序、`b+d` 降序选版本最高的源站；版本完全相同时才参考测速（`endfield-assets` 延迟按 2 倍计算，即其他源站延迟需大于其 2 倍时才会优先选用 `endfield-assets`）。侧边栏源站列表第二行展示各源站版本，自动项与按钮同时显示当前自动选中的源站。手动选中直连时 JSON 仍走镜像自动选路；手动选中镜像时两者都用该镜像。新增接口时必须确认直连源站是否支持，不支持则走 JSON 基地址。
 
 
 ### 64 位整数处理

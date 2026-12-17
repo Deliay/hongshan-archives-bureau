@@ -544,6 +544,6 @@
   },
   "source": {
     "label": "Datenquelle",
-    "auto": "Automatisch (schnellster Knoten)"
+    "auto": "Automatisch"
   }
 }

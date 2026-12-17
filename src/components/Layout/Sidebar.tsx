@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLocale } from '../../lib/locale'
 import { useI18n } from '../../i18n'
@@ -6,7 +6,7 @@ import { useI18nLocales } from '../../hooks/useData'
 import { ArchiveSeal } from '../ui/ArchiveSeal'
 import MusicControlPanel from '../Music/MusicControlPanel'
 import { getAssetBase } from '../../lib/adapter'
-import { SOURCE_AUTO, SOURCE_LIST, getSource, setSource, sourceLabel } from '../../lib/cdn'
+import { SOURCE_AUTO, SOURCE_LIST, fetchSourceVersions, getSourceVersions, getSource, getSourceState, onCdnChange, setSource, sourceLabel } from '../../lib/cdn'
 
 type NavLink = {
   label: string
@@ -88,15 +88,35 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false)
   const [localeOpen, setLocaleOpen] = useState(false)
   const [sourceOpen, setSourceOpen] = useState(false)
-  const [source, setSourceState] = useState(getSource)
+  const [source, setSourcePreference] = useState(getSource)
+  const [sourceState, setSourceState] = useState(getSourceState)
+  const [sourceVersions, setSourceVersions] = useState<Record<string, string>>(getSourceVersions)
   const { t } = useI18n()
   const navGroups = useNavGroups()
   const languageIconUrl = `${getAssetBase()}/assets/beyond/dynamicassets/gameplay/ui/sprites/settings/icon_settings_language.png`
-  const sourceText = source === SOURCE_AUTO ? t('source.auto') : sourceLabel(source)
+  const autoSourceLabel = `${t('source.auto')} · ${sourceLabel(sourceState.edgeBase)}`
+  const sourceText = source === SOURCE_AUTO ? autoSourceLabel : sourceLabel(source)
+
+  useEffect(() => onCdnChange((state) => {
+    setSourceState(state)
+  }), [])
+
+  useEffect(() => {
+    if (!sourceOpen) return
+    let cancelled = false
+    const cached = getSourceVersions()
+    if (Object.keys(cached).length > 0) setSourceVersions(cached)
+    fetchSourceVersions().then((versions) => {
+      if (!cancelled) setSourceVersions(versions)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [sourceOpen])
 
   const changeSource = (next: string) => {
     setSourceOpen(false)
-    setSourceState(next)
+    setSourcePreference(next)
     void setSource(next)
   }
 
@@ -170,21 +190,30 @@ export default function Sidebar() {
             <span className="truncate">{sourceText}</span>
           </button>
           {sourceOpen && (
-            <div className="absolute bottom-full left-3 right-3 mb-1 py-1 rounded border border-archive-border bg-archive-file shadow-lg max-h-64 overflow-y-auto">
-              {SOURCE_LIST.map((s) => (
-                <button
-                  type="button"
-                  key={s}
-                  onClick={() => changeSource(s)}
-                  className={`w-full px-3 py-1.5 text-sm text-left transition-colors ${
-                    s === source
-                      ? 'text-archive-gold bg-archive-gold/10'
-                      : 'text-archive-dust hover:text-archive-ivory hover:bg-archive-border'
-                  }`}
-                >
-                  {s === SOURCE_AUTO ? t('source.auto') : sourceLabel(s)}
-                </button>
-              ))}
+            <div className="absolute bottom-full left-3 right-3 mb-1 py-1 rounded border border-archive-border bg-archive-file shadow-lg max-h-72 overflow-y-auto">
+              {SOURCE_LIST.map((s) => {
+                const isAuto = s === SOURCE_AUTO
+                const label = isAuto ? autoSourceLabel : sourceLabel(s)
+                const versionSource = isAuto ? sourceState.edgeBase : s
+                const version = sourceVersions[versionSource] || '—'
+                return (
+                  <button
+                    type="button"
+                    key={s}
+                    aria-label={isAuto ? t('source.auto') : sourceLabel(s)}
+                    title={version}
+                    onClick={() => changeSource(s)}
+                    className={`w-full px-3 py-1.5 text-left transition-colors flex flex-col gap-0.5 ${
+                      s === source
+                        ? 'text-archive-gold bg-archive-gold/10'
+                        : 'text-archive-dust hover:text-archive-ivory hover:bg-archive-border'
+                    }`}
+                  >
+                    <span className="text-sm truncate">{label}</span>
+                    <span className="text-[9px] font-mono text-archive-lead truncate">{version}</span>
+                  </button>
+                )
+              })}
             </div>
           )}
         </div>

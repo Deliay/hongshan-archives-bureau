@@ -7840,19 +7840,19 @@
     "IT": "Fonte dati"
   },
   "source.auto": {
-    "CN": "自动（最快节点）",
-    "TC": "自動（最快節點）",
-    "EN": "Auto (fastest)",
-    "JP": "自動（最速ノード）",
-    "KR": "자동(최단 노드)",
-    "RU": "Авто (быстрейший узел)",
-    "MX": "Automático (más rápido)",
-    "BR": "Automático (mais rápido)",
-    "DE": "Automatisch (schnellster Knoten)",
-    "FR": "Automatique (le plus rapide)",
-    "VN": "Tự động (nhanh nhất)",
-    "TH": "อัตโนมัติ (โหนดเร็วที่สุด)",
-    "ID": "Otomatis (tercepat)",
-    "IT": "Automatico (più veloce)"
+    "CN": "自动",
+    "TC": "自動",
+    "EN": "Auto",
+    "JP": "自動",
+    "KR": "자동",
+    "RU": "Авто",
+    "MX": "Automático",
+    "BR": "Automático",
+    "DE": "Automatisch",
+    "FR": "Automatique",
+    "VN": "Tự động",
+    "TH": "อัตโนมัติ",
+    "ID": "Otomatis",
+    "IT": "Automatico"
   }
 }

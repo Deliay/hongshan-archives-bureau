@@ -544,6 +544,6 @@
   },
   "source": {
     "label": "Data Source",
-    "auto": "Auto (fastest)"
+    "auto": "Auto"
   }
 }
