@@ -494,6 +494,7 @@
     "title": "Reprodutor de música",
     "play": "Reproduzir",
     "pause": "Pausar",
+    "buffering": "Carregando buffer",
     "previous": "Anterior",
     "modeLoop": "Repetir lista",
     "modeShuffle": "Reprodução aleatória",

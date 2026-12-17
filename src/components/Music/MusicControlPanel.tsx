@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n'
 import { useMusicPlayer, togglePlay, playNext, playPrev, cyclePlayMode, seekMusic, type PlayMode } from '../../lib/musicPlayer'
 import QueueList from './QueueList'
 import { ModeIcon } from './MusicIcons'
+import BufferingIndicator from '../ui/BufferingIndicator'
 
 interface MusicControlPanelProps {
   onNavigate?: () => void
@@ -45,7 +46,7 @@ function PlayModeIcon({ mode }: { mode: PlayMode }) {
 export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { queue, currentIndex, playing, currentTime, duration, playMode, soloTrack } = useMusicPlayer()
+  const { queue, currentIndex, playing, buffering, currentTime, duration, playMode, soloTrack } = useMusicPlayer()
   const [queueOpen, setQueueOpen] = useState(false)
   const skipNavigateRef = useRef(false)
   const current = soloTrack ?? (currentIndex >= 0 ? queue[currentIndex] : null)
@@ -115,9 +116,12 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
               )}
               <div className="min-w-0">
                 <p className="text-xs text-archive-ivory truncate">{current.name}</p>
-                <p className="text-[10px] text-archive-lead truncate">
-                  {current.kind === 'voice' ? `${t('musicPlayer.voice')} · ${current.albumName}` : current.albumName}
-                </p>
+                <div className="flex items-center gap-1 min-w-0 text-[10px] text-archive-lead">
+                  <span className="truncate">
+                    {current.kind === 'voice' ? `${t('musicPlayer.voice')} · ${current.albumName}` : current.albumName}
+                  </span>
+                  {buffering && <BufferingIndicator label={t('musicPlayer.buffering')} className="shrink-0 text-archive-gold" />}
+                </div>
               </div>
               <div className="ml-auto">{queueButton}</div>
             </div>
@@ -149,10 +153,14 @@ export default function MusicControlPanel({ onNavigate }: MusicControlPanelProps
               <button
                 type="button"
                 aria-label={playing ? t('musicPlayer.pause') : t('musicPlayer.play')}
+                aria-busy={buffering}
+                title={buffering ? t('musicPlayer.buffering') : undefined}
                 onClick={(e) => { e.stopPropagation(); togglePlay() }}
                 className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors"
               >
-                {playing ? (
+                {buffering ? (
+                  <BufferingIndicator className="w-3 h-3 text-archive-gold" />
+                ) : playing ? (
                   <svg className="w-3 h-3 text-archive-gold" viewBox="0 0 24 24" fill="currentColor">
                     <rect x="6" y="4" width="4" height="16" />
                     <rect x="14" y="4" width="4" height="16" />

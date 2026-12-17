@@ -1,6 +1,7 @@
 import { useDialogAudio, playNext, playPrev, togglePlay, stop } from '../../lib/dialogAudio'
 import { useI18n } from '../../i18n'
 import { RichText } from '../../lib/richText'
+import BufferingIndicator from '../../components/ui/BufferingIndicator'
 
 function fmtTime(sec: number): string {
   if (!isFinite(sec) || sec < 0) return '0:00'
@@ -11,7 +12,7 @@ function fmtTime(sec: number): string {
 
 export function DialogPlayerBar() {
   const { t } = useI18n()
-  const { tracks, currentIndex, playing, currentTime, duration } = useDialogAudio()
+  const { tracks, currentIndex, playing, buffering, currentTime, duration } = useDialogAudio()
   const track = tracks[currentIndex]
   if (!track) return null
   const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
@@ -24,6 +25,7 @@ export function DialogPlayerBar() {
         <span className="text-[10px] uppercase tracking-wide text-archive-dust shrink-0">{t('story.audioNowPlaying')}</span>
         <span className="text-xs font-medium text-archive-gold truncate">{track.actorName}</span>
         <span className="font-mono text-[10px] text-archive-lead/70 shrink-0">{track.lineKey}</span>
+        {buffering && <BufferingIndicator label={t('musicPlayer.buffering')} className="shrink-0 text-[10px] text-archive-gold" />}
       </div>
       <div className="mt-1 flex items-center gap-2">
         <button
@@ -41,9 +43,13 @@ export function DialogPlayerBar() {
           type="button"
           onClick={togglePlay}
           aria-label={playing ? 'Pause' : 'Play'}
+          aria-busy={buffering}
+          title={buffering ? t('musicPlayer.buffering') : undefined}
           className="w-6 h-6 flex items-center justify-center rounded hover:bg-archive-border transition-colors"
         >
-          {playing ? (
+          {buffering ? (
+            <BufferingIndicator className="w-3 h-3 text-archive-gold" />
+          ) : playing ? (
             <svg className="w-3 h-3 text-archive-gold" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="4" width="4" height="16" />
               <rect x="14" y="4" width="4" height="16" />

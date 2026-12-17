@@ -494,6 +494,7 @@
     "title": "音樂播放",
     "play": "播放",
     "pause": "暫停",
+    "buffering": "緩衝中",
     "previous": "上一首",
     "modeLoop": "列表循環",
     "modeShuffle": "列表隨機",

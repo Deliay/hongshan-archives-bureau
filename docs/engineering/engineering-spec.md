@@ -160,6 +160,7 @@ i18nMap[String(field.id)] ?? field.text ?? ''
 - **语音适配层**：`src/lib/dialogAudio.ts` 仅做类型映射与派生（`playFrom` → `playQueue`），保持剧情侧 API 不变，消费方零改动。
 - **播放循环模式**：`playMode: loop（列表循环，默认）/ shuffle（列表随机）/ repeat（单曲循环）`，`cyclePlayMode()` 轮换。`ended` 按模式分派（repeat 重播当前 / shuffle 随机跳条 / loop 队尾绕回）；**`error` 始终顺序跳过且不绕回**，避免全队列 404 时死循环。
 - **播完语义**：队列保留、仅 `currentIndex = -1` 表示空闲（音乐/语音一致）；UI 取不到当前轨即回入口态。
+- **缓冲状态**：`MusicPlayerState` / `DialogAudioState` 暴露 `buffering`；新曲目加载、`waiting`、`stalled`、`seeking` 时置为 `true`，`playing`、`seeked`、暂停/停止/错误结束时置为 `false`。队列、播放列表、控制面板、单曲页与剧情播放条统一展示「缓冲中」；`VoicePlayer` 与联机表情语音通过 `src/lib/voicePlayback.ts` 同样上报缓冲状态。
 - **队列 UI**：`src/components/Music/QueueList.tsx` 复用于 `/archive/music` 顶部队列区与侧栏 `MusicControlPanel` 的展开浮层。
 
 ## Diff 系统

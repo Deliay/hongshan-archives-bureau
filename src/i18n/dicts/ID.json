@@ -494,6 +494,7 @@
     "title": "Pemutar musik",
     "play": "Putar",
     "pause": "Jeda",
+    "buffering": "Memuat buffer",
     "previous": "Sebelumnya",
     "modeLoop": "Ulangi semua",
     "modeShuffle": "Putar acak",

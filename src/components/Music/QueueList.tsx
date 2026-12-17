@@ -1,6 +1,7 @@
 import { useI18n } from '../../i18n'
 import { useMusicPlayer, playAt, clearQueue } from '../../lib/musicPlayer'
-import { ModeIcon } from './MusicIcons'
+import BufferingIndicator from '../ui/BufferingIndicator'
+import { ModeIcon, PlayingIndicator } from './MusicIcons'
 
 interface QueueListProps {
   onItemClick?: () => void
@@ -18,7 +19,7 @@ function MicIcon({ className }: { className: string }) {
 
 export default function QueueList({ onItemClick }: QueueListProps) {
   const { t } = useI18n()
-  const { queue, currentIndex, soloTrack } = useMusicPlayer()
+  const { queue, currentIndex, playing, buffering, soloTrack } = useMusicPlayer()
 
   return (
     <div data-testid="play-queue">
@@ -60,9 +61,16 @@ export default function QueueList({ onItemClick }: QueueListProps) {
                   <span className={`flex-1 min-w-0 truncate text-xs ${isCurrent ? 'text-archive-gold' : 'text-archive-ivory'}`}>
                     {item.name}
                   </span>
-                  <span className="shrink-0 max-w-[40%] truncate text-[10px] text-archive-lead">
-                    {item.kind === 'voice' ? t('musicPlayer.voice') : item.albumName}
-                  </span>
+                  {isCurrent && buffering ? (
+                    <BufferingIndicator label={t('musicPlayer.buffering')} className="shrink-0 text-[10px] text-archive-gold" />
+                  ) : (
+                    <>
+                      {isCurrent && playing && <PlayingIndicator />}
+                      <span className="shrink-0 max-w-[40%] truncate text-[10px] text-archive-lead">
+                        {item.kind === 'voice' ? t('musicPlayer.voice') : item.albumName}
+                      </span>
+                    </>
+                  )}
                 </button>
               </li>
             )

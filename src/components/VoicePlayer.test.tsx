@@ -64,4 +64,18 @@ describe('VoicePlayer', () => {
     })
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
   })
+
+  it('shows buffering state while audio is waiting and clears when playing', () => {
+    render(<VoicePlayer voId="vo_001" locale="CN" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    const button = screen.getByRole('button', { name: 'Pause' })
+    act(() => {
+      MockAudio.instances[0].fire('waiting')
+    })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    act(() => {
+      MockAudio.instances[0].fire('playing')
+    })
+    expect(button.getAttribute('aria-busy')).toBe('false')
+  })
 })

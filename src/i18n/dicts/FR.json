@@ -494,6 +494,7 @@
     "title": "Lecteur de musique",
     "play": "Lire",
     "pause": "Pause",
+    "buffering": "Mise en mémoire tampon",
     "previous": "Précédent",
     "modeLoop": "Répéter la liste",
     "modeShuffle": "Lecture aléatoire",

@@ -21,6 +21,7 @@ export interface DialogAudioState {
   tracks: DialogAudioTrack[]
   currentIndex: number
   playing: boolean
+  buffering: boolean
   currentTime: number
   duration: number
 }
@@ -58,6 +59,7 @@ function derive(): DialogAudioState {
     tracks: s.queue.map(toDialogTrack),
     currentIndex: s.currentIndex,
     playing: s.playing,
+    buffering: s.buffering,
     currentTime: s.currentTime,
     duration: s.duration,
   }
@@ -93,6 +95,7 @@ export function useDialogAudio(): DialogAudioState {
     tracks: s.queue.map(toDialogTrack),
     currentIndex: s.currentIndex,
     playing: s.playing,
+    buffering: s.buffering,
     currentTime: s.currentTime,
     duration: s.duration,
   }

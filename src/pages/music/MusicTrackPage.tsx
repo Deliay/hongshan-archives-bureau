@@ -8,6 +8,7 @@ import { exitSoloTrack, pauseMusic, playSoloTrack, seekMusic, togglePlay, useMus
 import { DetailSkeleton } from '../../components/ui/DetailSkeleton'
 import { Badge } from '../../components/ui/Badge'
 import { ModeIcon, PlayIcon } from '../../components/Music/MusicIcons'
+import BufferingIndicator from '../../components/ui/BufferingIndicator'
 
 function formatDuration(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00'
@@ -21,7 +22,7 @@ export default function MusicTrackPage() {
   const id = trackId ? decodeMusicTrackId(trackId) : ''
   const { t } = useI18n()
   const { data: track, loading, error } = useMusicTrack(id)
-  const { soloTrack, playing, currentTime, duration } = useMusicPlayer()
+  const { soloTrack, playing, buffering, currentTime, duration } = useMusicPlayer()
   const [availabilityState, setAvailabilityState] = useState<{ id: string; ok: boolean } | null>(null)
   const availability = track && availabilityState?.id === track.id ? availabilityState.ok : null
 
@@ -70,6 +71,7 @@ export default function MusicTrackPage() {
 
   const active = soloTrack?.id === track.id
   const isPlaying = active && playing
+  const isBuffering = active && buffering
   const maxDuration = active && duration > 0 ? duration : track.duration
   const progressTime = active ? Math.min(currentTime, maxDuration || 0) : 0
   const unavailable = availability === false
@@ -117,12 +119,15 @@ export default function MusicTrackPage() {
             <button
               type="button"
               aria-label={isPlaying ? t('musicPlayer.pause') : t('musicPlayer.play')}
+              aria-busy={isBuffering}
               disabled={availability !== true}
               title={unavailable ? t('musicPlayer.unavailable') : undefined}
               onClick={handlePlay}
               className="flex items-center gap-2 px-5 py-2.5 rounded border border-archive-gold/60 text-archive-gold hover:bg-archive-gold/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
             >
-              {isPlaying ? (
+              {isBuffering ? (
+                <BufferingIndicator className="w-4 h-4 text-archive-gold" />
+              ) : isPlaying ? (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <rect x="6" y="4" width="4" height="16" />
                   <rect x="14" y="4" width="4" height="16" />
@@ -130,7 +135,7 @@ export default function MusicTrackPage() {
               ) : (
                 <PlayIcon className="w-4 h-4" />
               )}
-              <span>{isPlaying ? t('musicPlayer.pause') : t('musicPlayer.play')}</span>
+              <span>{isBuffering ? t('musicPlayer.buffering') : isPlaying ? t('musicPlayer.pause') : t('musicPlayer.play')}</span>
             </button>
             {unavailable && (
               <span className="text-xs text-red-400">{t('musicPlayer.unavailable')}</span>

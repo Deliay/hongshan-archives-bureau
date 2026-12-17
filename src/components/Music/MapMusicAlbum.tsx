@@ -7,6 +7,7 @@ import { appendAndPlay, useMusicPlayer, type MusicQueueItem } from '../../lib/mu
 import { encodeMusicTrackId } from '../../lib/musicTrack'
 import type { MapMusicDetail, MapMusicSummary, MapMusicTrack } from '../../lib/types'
 import { ModeIcon, PlayIcon, PlayingIndicator } from './MusicIcons'
+import BufferingIndicator from '../ui/BufferingIndicator'
 
 function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60)
@@ -31,11 +32,13 @@ function MapTrackRow({
   albumName,
   currentId,
   playing,
+  buffering,
 }: {
   track: MapMusicTrack
   albumName: string
   currentId: string | null
   playing: boolean
+  buffering: boolean
 }) {
   const { t } = useI18n()
   const isCurrent = currentId === track.id
@@ -52,7 +55,11 @@ function MapTrackRow({
       >
         {track.name}
       </Link>
-      {isCurrent && playing && <PlayingIndicator />}
+      {isCurrent && buffering ? (
+        <BufferingIndicator label={t('musicPlayer.buffering')} className="shrink-0 text-[10px] text-archive-gold" />
+      ) : (
+        isCurrent && playing && <PlayingIndicator />
+      )}
       {track.duration > 0 && (
         <span className="text-xs font-mono text-archive-lead shrink-0">{formatDuration(track.duration)}</span>
       )}
@@ -79,7 +86,7 @@ function MapMusicDetailSections({
 }) {
   const { t } = useI18n()
   const { data: detail, loading, error } = useMapMusicDetail(summary.levelId)
-  const { queue, currentIndex, playing, soloTrack } = useMusicPlayer()
+  const { queue, currentIndex, playing, buffering, soloTrack } = useMusicPlayer()
   const currentId = !soloTrack && currentIndex >= 0 ? queue[currentIndex]?.id : null
   const handledTokenRef = useRef(0)
 
@@ -119,7 +126,7 @@ function MapMusicDetailSections({
     return <div className="p-4 text-xs text-archive-lead">{t('common.empty')}</div>
   }
   const levelName = detail.levelName || summary.levelName || summary.levelId
-  return <MapMusicDetailBody detail={detail} levelName={levelName} currentId={currentId} playing={playing} />
+  return <MapMusicDetailBody detail={detail} levelName={levelName} currentId={currentId} playing={playing} buffering={buffering} />
 }
 
 function MapMusicDetailBody({
@@ -127,11 +134,13 @@ function MapMusicDetailBody({
   levelName,
   currentId,
   playing,
+  buffering,
 }: {
   detail: MapMusicDetail
   levelName: string
   currentId: string | null
   playing: boolean
+  buffering: boolean
 }) {
   const { t } = useI18n()
   return (
@@ -149,6 +158,7 @@ function MapMusicDetailBody({
               albumName={`${levelName} · ${t('musicPlayer.spaceshipMusic')}`}
               currentId={currentId}
               playing={playing}
+              buffering={buffering}
             />
           </ul>
         </div>
@@ -168,6 +178,7 @@ function MapMusicDetailBody({
                 albumName={`${levelName} · ${mode.label}`}
                 currentId={currentId}
                 playing={playing}
+                buffering={buffering}
               />
             ))}
           </ul>

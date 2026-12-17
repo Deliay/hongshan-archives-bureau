@@ -64,6 +64,7 @@ describe('dialogAudio queue controller', () => {
     expect(s.tracks.map(t => t.lineKey)).toEqual(['a', 'b', 'c'])
     expect(s.currentIndex).toBe(1)
     expect(s.playing).toBe(true)
+    expect(s.buffering).toBe(true)
     expect(MockAudio.instances.length).toBe(1)
     expect(MockAudio.instances[0].src).toContain('au_b')
   })

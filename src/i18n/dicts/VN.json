@@ -494,6 +494,7 @@
     "title": "Trình phát nhạc",
     "play": "Phát",
     "pause": "Tạm dừng",
+    "buffering": "Đang đệm",
     "previous": "Bài trước",
     "modeLoop": "Lặp lại danh sách",
     "modeShuffle": "Phát ngẫu nhiên",
