@@ -28,12 +28,25 @@ export interface SourceState {
 }
 
 interface SourceSelection extends SourceState {
+  version: number
   expiresAt: number
+}
+
+interface SourceProbe {
+  base: string
+  ms: number
+  version: string
+}
+
+export interface ParsedSourceVersion {
+  primary: number
+  secondary: number
 }
 
 const DEFAULT_BASE = MIRROR_LIST[0]
 const SELECTION_KEY = 'cdn:selected'
 const SOURCE_KEY = 'cdn:source'
+const SELECTION_SCHEMA_VERSION = 2
 const SELECTION_TTL = 24 * 60 * 60 * 1000
 const PROBE_TIMEOUT = 3000
 
@@ -43,7 +56,9 @@ let current: SourceState = {
   jsonBase: DEFAULT_BASE,
 }
 let resolvePromise: Promise<string> | null = null
+let versionsPromise: Promise<Record<string, string>> | null = null
 let generation = 0
+const sourceVersionCache = new Map<string, string>()
 const listeners = new Set<(state: SourceState) => void>()
 
 export function getCdnBase(): string {
@@ -62,8 +77,11 @@ export function getSourceState(): SourceState {
   return { ...current }
 }
 
-export function onCdnChange(listener: (state: SourceState) => void): void {
+export function onCdnChange(listener: (state: SourceState) => void): () => void {
   listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 function applySourceState(state: SourceState): void {
@@ -93,6 +111,7 @@ function readSelection(source: string): SourceSelection | null {
     const raw = localStorage.getItem(SELECTION_KEY)
     if (!raw) return null
     const sel = JSON.parse(raw) as SourceSelection
+    if (sel.version !== SELECTION_SCHEMA_VERSION) return null
     if (sel.source !== source) return null
     if (!CDN_LIST.includes(sel.edgeBase)) return null
     if (!MIRROR_LIST.includes(sel.jsonBase)) return null
@@ -105,7 +124,7 @@ function readSelection(source: string): SourceSelection | null {
 
 function writeSelection(state: SourceState): void {
   try {
-    const sel: SourceSelection = { ...state, expiresAt: Date.now() + SELECTION_TTL }
+    const sel: SourceSelection = { ...state, version: SELECTION_SCHEMA_VERSION, expiresAt: Date.now() + SELECTION_TTL }
     localStorage.setItem(SELECTION_KEY, JSON.stringify(sel))
   } catch {
   }
@@ -118,7 +137,20 @@ function clearSelection(): void {
   }
 }
 
-async function probe(base: string): Promise<number> {
+export function parseSourceVersion(version: string): ParsedSourceVersion | null {
+  const match = version.trim().match(/^initial_(\d+)-(\d+)_main_(\d+)-(\d+)$/)
+  if (!match) return null
+  return {
+    primary: Number(match[1]) + Number(match[3]),
+    secondary: Number(match[2]) + Number(match[4]),
+  }
+}
+
+export function getSourceVersions(): Record<string, string> {
+  return Object.fromEntries(sourceVersionCache)
+}
+
+async function probe(base: string): Promise<SourceProbe> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT)
   const start = performance.now()
@@ -128,27 +160,57 @@ async function probe(base: string): Promise<number> {
       signal: controller.signal,
     })
     if (!res.ok) throw new Error('probe failed')
-    await res.text()
-    return performance.now() - start
+    const version = (await res.text()).trim()
+    return { base, ms: performance.now() - start, version }
   } finally {
     clearTimeout(timer)
   }
 }
 
-async function probeAll(bases: readonly string[]): Promise<Map<string, number>> {
-  const results = await Promise.allSettled(bases.map(async (base) => ({ base, ms: await probe(base) })))
-  const times = new Map<string, number>()
+async function probeAll(bases: readonly string[]): Promise<Map<string, SourceProbe>> {
+  const results = await Promise.allSettled(bases.map(async (base) => probe(base)))
+  const probes = new Map<string, SourceProbe>()
   for (const r of results) {
-    if (r.status === 'fulfilled') times.set(r.value.base, r.value.ms)
+    if (r.status === 'fulfilled') {
+      probes.set(r.value.base, r.value)
+      sourceVersionCache.set(r.value.base, r.value.version)
+    }
   }
-  return times
+  return probes
 }
 
-function pickFastest(times: Map<string, number>, candidates: readonly string[], excludeBase?: string): string {
-  const ranked = [...times.entries()]
-    .filter(([base]) => candidates.includes(base))
-    .sort((a, b) => a[1] * (SOURCE_LATENCY_FACTOR[a[0]] ?? 1) - b[1] * (SOURCE_LATENCY_FACTOR[b[0]] ?? 1))
-  return (ranked.find(([base]) => base !== excludeBase) ?? ranked[0])?.[0] ?? DEFAULT_BASE
+export function fetchSourceVersions(): Promise<Record<string, string>> {
+  if (!versionsPromise) {
+    versionsPromise = probeAll(CDN_LIST)
+      .then(() => getSourceVersions())
+      .finally(() => {
+        versionsPromise = null
+      })
+  }
+  return versionsPromise
+}
+
+function compareProbes(a: SourceProbe, b: SourceProbe): number {
+  const va = parseSourceVersion(a.version)
+  const vb = parseSourceVersion(b.version)
+  if (va && vb) {
+    if (va.primary !== vb.primary) return vb.primary - va.primary
+    if (va.secondary !== vb.secondary) return vb.secondary - va.secondary
+  } else if (va) {
+    return -1
+  } else if (vb) {
+    return 1
+  }
+  const aLatency = a.ms * (SOURCE_LATENCY_FACTOR[a.base] ?? 1)
+  const bLatency = b.ms * (SOURCE_LATENCY_FACTOR[b.base] ?? 1)
+  return aLatency - bLatency
+}
+
+function pickBest(probes: Map<string, SourceProbe>, candidates: readonly string[], excludeBase?: string): string {
+  const ranked = [...probes.values()]
+    .filter((probe) => candidates.includes(probe.base))
+    .sort(compareProbes)
+  return (ranked.find((probe) => probe.base !== excludeBase) ?? ranked[0])?.base ?? DEFAULT_BASE
 }
 
 interface ComputeOptions {
@@ -162,22 +224,22 @@ async function computeBases(source: string, options: ComputeOptions = {}): Promi
     return { source, edgeBase: source, jsonBase: source }
   }
   if (source === DIRECT_BASE) {
-    const times = await probeAll(MIRROR_LIST)
-    return { source, edgeBase: DIRECT_BASE, jsonBase: pickFastest(times, MIRROR_LIST, options.excludeJson) }
+    const probes = await probeAll(MIRROR_LIST)
+    return { source, edgeBase: DIRECT_BASE, jsonBase: pickBest(probes, MIRROR_LIST, options.excludeJson) }
   }
   if (options.keepEdgeBase) {
-    const times = await probeAll(MIRROR_LIST)
+    const probes = await probeAll(MIRROR_LIST)
     return {
       source,
       edgeBase: options.keepEdgeBase,
-      jsonBase: pickFastest(times, MIRROR_LIST, options.excludeJson),
+      jsonBase: pickBest(probes, MIRROR_LIST, options.excludeJson),
     }
   }
-  const times = await probeAll(CDN_LIST)
+  const probes = await probeAll(CDN_LIST)
   return {
     source,
-    edgeBase: pickFastest(times, CDN_LIST, options.excludeEdge),
-    jsonBase: pickFastest(times, MIRROR_LIST, options.excludeJson),
+    edgeBase: pickBest(probes, CDN_LIST, options.excludeEdge),
+    jsonBase: pickBest(probes, MIRROR_LIST, options.excludeJson),
   }
 }
 
@@ -240,6 +302,8 @@ export function sourceLabel(source: string): string {
 export function resetCdnForTest(): void {
   current = { source: SOURCE_AUTO, edgeBase: DEFAULT_BASE, jsonBase: DEFAULT_BASE }
   resolvePromise = null
+  versionsPromise = null
   generation = 0
+  sourceVersionCache.clear()
   listeners.clear()
 }

@@ -9,6 +9,9 @@ import {
   onCdnChange,
   setSource,
   sourceLabel,
+  fetchSourceVersions,
+  getSourceVersions,
+  parseSourceVersion,
   CDN_LIST,
   DIRECT_BASE,
   ENDFIELD_ASSETS_BASE,
@@ -17,12 +20,15 @@ import {
   resetCdnForTest,
 } from '../cdn'
 
-function delayFor(delays: number[]) {
+const SAME_VERSION = 'initial_12641590-7_main_12641590-7'
+
+function delayFor(delays: number[], versions: Record<string, string> = {}) {
   return async (url: string) => {
-    const nodeIndex = CDN_LIST.findIndex((n) => url.startsWith(n))
+    const base = CDN_LIST.find((n) => url.startsWith(n))
+    const nodeIndex = base ? CDN_LIST.indexOf(base) : -1
     const delay = delays[nodeIndex] ?? 100
     await new Promise((r) => setTimeout(r, delay))
-    return { ok: true, text: async () => '1.0.0' }
+    return { ok: true, text: async () => (base && versions[base]) || SAME_VERSION }
   }
 }
 
@@ -84,6 +90,47 @@ describe('cdn', () => {
       expect(getJsonCdnBase()).toBe(ENDFIELD_ASSETS_BASE)
     })
 
+    it('prefers the highest source version over lower latency', async () => {
+      const versions = {
+        [MIRROR_LIST[0]]: 'initial_100-0_main_100-0',
+        [MIRROR_LIST[1]]: 'initial_50-0_main_50-0',
+        [MIRROR_LIST[2]]: 'initial_60-0_main_60-0',
+        [ENDFIELD_ASSETS_BASE]: 'initial_70-0_main_70-0',
+        [DIRECT_BASE]: 'initial_200-0_main_200-0',
+      }
+      fetchMock.mockImplementation(delayFor([50, 1, 1, 1, 50], versions))
+
+      const base = await resolveCdnBase()
+      expect(base).toBe(DIRECT_BASE)
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[0])
+    })
+
+    it('breaks equal a+c version ties by b+d before latency', async () => {
+      const versions = {
+        [MIRROR_LIST[0]]: 'initial_100-1_main_100-1',
+        [MIRROR_LIST[1]]: 'initial_150-5_main_50-5',
+        [MIRROR_LIST[2]]: 'initial_50-0_main_50-0',
+        [ENDFIELD_ASSETS_BASE]: 'initial_60-0_main_60-0',
+        [DIRECT_BASE]: 'initial_100-2_main_100-2',
+      }
+      fetchMock.mockImplementation(delayFor([10, 50, 10, 10, 1], versions))
+
+      const base = await resolveCdnBase()
+      expect(base).toBe(MIRROR_LIST[1])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[1])
+    })
+
+    it('ignores sources with an unparseable version when others have valid versions', async () => {
+      const versions = {
+        [MIRROR_LIST[0]]: 'not-a-version',
+      }
+      fetchMock.mockImplementation(delayFor([1, 50, 50, 50, 50], versions))
+
+      await resolveCdnBase()
+      expect(getCdnBase()).toBe(MIRROR_LIST[1])
+      expect(getJsonCdnBase()).toBe(MIRROR_LIST[1])
+    })
+
     it('should never route json to the direct source', async () => {
       fetchMock.mockImplementation(delayFor([100, 50, 200, 300, 10]))
 
@@ -99,6 +146,7 @@ describe('cdn', () => {
           source: SOURCE_AUTO,
           edgeBase: MIRROR_LIST[2],
           jsonBase: MIRROR_LIST[3],
+          version: 2,
           expiresAt: Date.now() + 3600000,
         })
       })
@@ -116,6 +164,7 @@ describe('cdn', () => {
           source: SOURCE_AUTO,
           edgeBase: MIRROR_LIST[2],
           jsonBase: MIRROR_LIST[2],
+          version: 2,
           expiresAt: Date.now() - 1000,
         })
       })
@@ -133,10 +182,11 @@ describe('cdn', () => {
           source: SOURCE_AUTO,
           edgeBase: 'https://invalid.example.com',
           jsonBase: MIRROR_LIST[0],
+          version: 2,
           expiresAt: Date.now() + 3600000,
         })
       })
-      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => SAME_VERSION }))
 
       await resolveCdnBase()
       expect(fetchMock).toHaveBeenCalled()
@@ -149,10 +199,11 @@ describe('cdn', () => {
           source: DIRECT_BASE,
           edgeBase: MIRROR_LIST[0],
           jsonBase: MIRROR_LIST[0],
+          version: 2,
           expiresAt: Date.now() + 3600000,
         })
       })
-      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => SAME_VERSION }))
 
       await resolveCdnBase()
       expect(fetchMock).toHaveBeenCalled()
@@ -247,7 +298,7 @@ describe('cdn', () => {
 
   describe('invalidateCdn', () => {
     it('should clear memory and re-probe', async () => {
-      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => SAME_VERSION }))
 
       await resolveCdnBase()
       fetchMock.mockClear()
@@ -324,9 +375,49 @@ describe('cdn', () => {
     })
   })
 
+  describe('source versions', () => {
+    it('parses initial-main versions into sortable sums', () => {
+      expect(parseSourceVersion('initial_12641590-7_main_12641590-7')).toEqual({
+        primary: 25283180,
+        secondary: 14,
+      })
+      expect(parseSourceVersion('  initial_10-2_main_3-4  ')).toEqual({
+        primary: 13,
+        secondary: 6,
+      })
+      expect(parseSourceVersion('invalid')).toBeNull()
+    })
+
+    it('fetches and caches versions for all sources', async () => {
+      const versions = {
+        [MIRROR_LIST[0]]: 'initial_1-2_main_3-4',
+        [MIRROR_LIST[1]]: 'initial_5-6_main_7-8',
+        [MIRROR_LIST[2]]: 'initial_9-10_main_11-12',
+        [ENDFIELD_ASSETS_BASE]: 'initial_13-14_main_15-16',
+        [DIRECT_BASE]: 'initial_17-18_main_19-20',
+      }
+      fetchMock.mockImplementation(delayFor([1, 1, 1, 1, 1], versions))
+
+      const result = await fetchSourceVersions()
+      expect(result).toEqual(versions)
+      expect(getSourceVersions()).toEqual(versions)
+    })
+
+    it('omits sources whose version request fails', async () => {
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url.startsWith(MIRROR_LIST[0])) throw new Error('network')
+        return { ok: true, text: async () => SAME_VERSION }
+      })
+
+      const result = await fetchSourceVersions()
+      expect(result[MIRROR_LIST[0]]).toBeUndefined()
+      expect(result[DIRECT_BASE]).toBe(SAME_VERSION)
+    })
+  })
+
   describe('getSourceState', () => {
     it('should expose the current state without leaking the internal object', async () => {
-      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => '1.0.0' }))
+      fetchMock.mockImplementation(async () => ({ ok: true, text: async () => SAME_VERSION }))
       await resolveCdnBase()
 
       const state = getSourceState()

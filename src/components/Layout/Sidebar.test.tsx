@@ -1,10 +1,16 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { LocaleProvider } from '../../lib/locale'
 import { I18nProvider } from '../../i18n'
 import Sidebar from './Sidebar'
-import { setSource } from '../../lib/cdn'
+import { DIRECT_BASE, MIRROR_LIST, setSource } from '../../lib/cdn'
+
+const cdnMocks = vi.hoisted(() => ({
+  fetchSourceVersions: vi.fn(),
+  getSourceVersions: vi.fn(),
+  getSourceState: vi.fn(),
+}))
 
 vi.mock('../../hooks/useData', () => ({
   useI18nLocales: () => ({ data: ['CN', 'EN', 'JP', 'MX', 'TH'], loading: false, error: null, refetch: vi.fn() }),
@@ -12,8 +18,22 @@ vi.mock('../../hooks/useData', () => ({
 
 vi.mock('../../lib/cdn', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/cdn')>()
-  return { ...actual, setSource: vi.fn(async () => '') }
+  return {
+    ...actual,
+    setSource: vi.fn(async () => ''),
+    fetchSourceVersions: cdnMocks.fetchSourceVersions,
+    getSourceVersions: cdnMocks.getSourceVersions,
+    getSourceState: cdnMocks.getSourceState,
+  }
 })
+
+const SOURCE_VERSIONS: Record<string, string> = {
+  [MIRROR_LIST[0]]: 'initial_12641590-7_main_12641590-7',
+  [MIRROR_LIST[1]]: 'initial_12641590-6_main_12641590-7',
+  [MIRROR_LIST[2]]: 'initial_12641590-5_main_12641590-7',
+  [MIRROR_LIST[3]]: 'initial_12641590-4_main_12641590-7',
+  [DIRECT_BASE]: 'initial_12641590-3_main_12641590-7',
+}
 
 const NAV_GROUPS_CN = [
   { label: '人事档案', items: ['干员', '干员种族', '干员阵营'] },
@@ -43,6 +63,17 @@ function renderSidebar(locale = 'CN', initialEntries: string[] = ['/archive']) {
 }
 
 describe('Sidebar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    cdnMocks.getSourceState.mockReturnValue({
+      source: 'auto',
+      edgeBase: DIRECT_BASE,
+      jsonBase: MIRROR_LIST[0],
+    })
+    cdnMocks.getSourceVersions.mockReturnValue({})
+    cdnMocks.fetchSourceVersions.mockResolvedValue(SOURCE_VERSIONS)
+  })
+
   afterEach(() => {
     cleanup()
   })
@@ -92,19 +123,25 @@ describe('Sidebar', () => {
     expect(inactiveLink.className).not.toContain('bg-archive-gold/10')
   })
 
-  it('renders the source selector with auto as default', () => {
+  it('renders the source selector with auto as default and shows the auto-selected source', () => {
     renderSidebar('CN')
     expect(screen.getByText('源站')).toBeTruthy()
-    expect(screen.getByText('自动（最快节点）')).toBeTruthy()
+    expect(screen.getByText('自动 · ef-direct')).toBeTruthy()
   })
 
-  it('lists every source and applies the selected one', () => {
+  it('lists every source with version on the second line and applies the selected one', async () => {
     renderSidebar('CN')
     fireEvent.click(screen.getByRole('button', { name: /源站/ }))
 
-    for (const label of ['自动（最快节点）', 'cn', 'cn2', 'cn3', 'endfield-assets', 'ef-direct']) {
+    expect(cdnMocks.fetchSourceVersions).toHaveBeenCalledTimes(1)
+    for (const label of ['自动 · ef-direct', 'cn', 'cn2', 'cn3', 'endfield-assets', 'ef-direct']) {
       expect(screen.getAllByText(label).length).toBeGreaterThanOrEqual(1)
     }
+    await waitFor(() => {
+      for (const version of Object.values(SOURCE_VERSIONS)) {
+        expect(screen.getAllByText(version).length).toBeGreaterThanOrEqual(1)
+      }
+    })
 
     fireEvent.click(screen.getByRole('button', { name: 'ef-direct' }))
     expect(setSource).toHaveBeenCalledWith('https://ef-direct.edge.fffdan.com')
