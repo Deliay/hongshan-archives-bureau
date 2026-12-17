@@ -57,7 +57,7 @@ scripts/               构建与数据处理脚本
 | 资源基地址 | `getApiBase()`（`adapter.ts` 的 `ASSET_BASE` 同源） | `/table/**`、`/i18n/**`、`/audios/**`、`/vfs/Bundle/**`、`/version` |
 | JSON 基地址 | `getJsonApiBase()` | `/vfs/JsonData/**`（任务、地图） |
 
-源站选择存在 localStorage 的 `cdn:source`，默认 `auto`：资源基地址在全部源站中取最快、JSON 基地址只在镜像中取最快；手动选中直连时 JSON 仍走镜像自动选路；手动选中镜像时两者都用该镜像。新增接口时必须确认直连源站是否支持，不支持则走 JSON 基地址。
+源站选择存在 localStorage 的 `cdn:source`，默认 `auto`：资源基地址在全部源站中取最快、JSON 基地址只在镜像中取最快；自动测速时 `endfield-assets` 的延迟按 2 倍计算，即其他源站延迟需大于其 2 倍时才会选用 `endfield-assets`；手动选中直连时 JSON 仍走镜像自动选路；手动选中镜像时两者都用该镜像。新增接口时必须确认直连源站是否支持，不支持则走 JSON 基地址。
 
 
 ### 64 位整数处理

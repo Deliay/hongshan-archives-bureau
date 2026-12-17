@@ -1,11 +1,17 @@
 export const DIRECT_BASE = 'https://ef-direct.edge.fffdan.com'
 
+export const ENDFIELD_ASSETS_BASE = 'https://endfield-assets.fffdan.com'
+
 export const MIRROR_LIST: readonly string[] = [
   'https://cn.endfield.fffdan.com',
   'https://cn2.endfield.fffdan.com',
   'https://cn3.endfield.fffdan.com',
-  'https://endfield-assets.fffdan.com',
+  ENDFIELD_ASSETS_BASE,
 ]
+
+const SOURCE_LATENCY_FACTOR: Record<string, number> = {
+  [ENDFIELD_ASSETS_BASE]: 2,
+}
 
 export const CDN_LIST: readonly string[] = [...MIRROR_LIST, DIRECT_BASE]
 
@@ -141,7 +147,7 @@ async function probeAll(bases: readonly string[]): Promise<Map<string, number>> 
 function pickFastest(times: Map<string, number>, candidates: readonly string[], excludeBase?: string): string {
   const ranked = [...times.entries()]
     .filter(([base]) => candidates.includes(base))
-    .sort((a, b) => a[1] - b[1])
+    .sort((a, b) => a[1] * (SOURCE_LATENCY_FACTOR[a[0]] ?? 1) - b[1] * (SOURCE_LATENCY_FACTOR[b[0]] ?? 1))
   return (ranked.find(([base]) => base !== excludeBase) ?? ranked[0])?.[0] ?? DEFAULT_BASE
 }
 
