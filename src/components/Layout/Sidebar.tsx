@@ -11,6 +11,7 @@ import { SOURCE_AUTO, SOURCE_LIST, fetchSourceVersions, getSourceVersions, getSo
 type NavLink = {
   label: string
   path: string
+  icon?: 'search'
 }
 
 type NavGroup = {
@@ -27,38 +28,24 @@ function useNavGroups(): NavGroup[] {
         { label: t('nav.operators'), path: '/archive/operators' },
         { label: t('nav.races'), path: '/archive/races' },
         { label: t('nav.factions'), path: '/archive/factions' },
-      ],
-    },
-    {
-      label: t('nav.threat'),
-      items: [
-        { label: t('nav.enemies'), path: '/archive/enemies' },
+        { label: t('nav.weapons'), path: '/archive/weapons' },
+        { label: t('nav.equipment'), path: '/archive/equipment' },
       ],
     },
     {
       label: t('nav.material'),
       items: [
+        { label: t('nav.enemies'), path: '/archive/enemies' },
         { label: t('nav.items'), path: '/archive/items' },
-        { label: t('nav.weapons'), path: '/archive/weapons' },
-        { label: t('nav.equipment'), path: '/archive/equipment' },
         { label: t('nav.factory'), path: '/archive/factory' },
-      ],
-    },
-    {
-      label: t('nav.geography'),
-      items: [
-        { label: t('nav.areas'), path: '/archive/geography' },
-        { label: t('nav.map'), path: '/archive/map' },
       ],
     },
     {
       label: t('nav.chronicle'),
       items: [
-        { label: t('nav.search'), path: '/archive/search' },
+        { label: t('nav.search'), path: '/archive/search', icon: 'search' },
         { label: t('nav.story'), path: '/archive/story' },
-        { label: t('nav.baker'), path: '/archive/baker' },
         { label: t('nav.activities'), path: '/archive/activities' },
-        { label: t('nav.updates'), path: '/archive/updates' },
       ],
     },
   ]
@@ -168,6 +155,11 @@ export default function Sidebar() {
                           : 'text-archive-dust hover:text-archive-ivory hover:bg-archive-file'
                       }`}
                     >
+                      {item.icon === 'search' && (
+                        <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                      )}
                       {item.label}
                     </Link>
                   )

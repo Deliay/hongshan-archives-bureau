@@ -6,7 +6,6 @@ export const MODULE_CODES: Record<string, string> = {
   factions: 'HSA-FCT',
   enemies: 'HSA-ENE',
   items: 'HSA-ITM',
-  geography: 'HSA-GEO',
   map: 'HSA-MAP',
   equipment: 'HSA-EQP',
   factory: 'HSA-FAC',
