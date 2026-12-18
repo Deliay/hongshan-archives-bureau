@@ -11,7 +11,6 @@ function useListLabel(): Record<string, string> {
     weapons: t('nav.weapons'),
     races: t('nav.races'),
     factions: t('nav.factions'),
-    geography: t('nav.areas'),
     map: t('nav.map'),
     enemies: t('nav.enemies'),
     equipment: t('nav.equipment'),

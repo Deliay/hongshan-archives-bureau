@@ -23,7 +23,7 @@ export default function StoryOverview() {
       </div>
       <p className="text-sm text-archive-dust mb-8">{t('nav.storyDesc')}</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
           to="/archive/story/recap"
           className="group p-6 rounded-lg border border-archive-border bg-archive-file hover:border-archive-gold/40 transition-colors"
@@ -39,6 +39,16 @@ export default function StoryOverview() {
           <div className="text-2xl font-mono text-archive-gold mb-1">{libCount}<span className="text-sm ml-1">条</span></div>
           <h3 className="text-lg font-medium text-archive-ivory group-hover:text-archive-gold transition-colors">{t('story.library')}</h3>
           <p className="text-sm text-archive-dust mt-1">{t('story.libraryDesc')}</p>
+        </Link>
+        <Link
+          to="/archive/baker"
+          className="group p-6 rounded-lg border border-archive-border bg-archive-file hover:border-archive-gold/40 transition-colors"
+        >
+          <svg className="w-7 h-7 text-archive-gold mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h2a8 8 0 018 8z" />
+          </svg>
+          <h3 className="text-lg font-medium text-archive-ivory group-hover:text-archive-gold transition-colors">{t('nav.baker')}</h3>
+          <p className="text-sm text-archive-dust mt-1">{t('nav.bakerDesc')}</p>
         </Link>
       </div>
 

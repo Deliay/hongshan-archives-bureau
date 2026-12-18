@@ -13,13 +13,17 @@ test.describe('剧情纪事 (Story Chronicle)', () => {
 
     const recapLink = page.locator('a[href="/archive/story/recap"]')
     const libraryLink = page.locator('a[href="/archive/story/library"]')
+    const bakerLink = page.locator('a[href="/archive/baker"]')
     await expect(recapLink).toBeVisible({ timeout: 15000 })
     await expect(libraryLink).toBeVisible({ timeout: 15000 })
+    await expect(bakerLink).toBeVisible({ timeout: 15000 })
 
     const recapText = await recapLink.textContent() || ''
     const libText = await libraryLink.textContent() || ''
+    const bakerText = await bakerLink.textContent() || ''
     expect(recapText).toContain('剧情梗概')
     expect(libText).toContain('PRTS')
+    expect(bakerText).toContain('Baker')
   })
 
   test('总览页入口跳转到剧情梗概', async ({ page }) => {

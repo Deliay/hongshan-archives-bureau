@@ -12,31 +12,17 @@ function useModuleGroups() {
         { label: t('nav.operators'), path: '/archive/operators', desc: t('nav.operatorsDesc') },
         { label: t('nav.races'), path: '/archive/races', desc: t('nav.racesDesc') },
         { label: t('nav.factions'), path: '/archive/factions', desc: t('nav.factionsDesc') },
-      ],
-    },
-    {
-      label: t('nav.threat'),
-      desc: t('nav.threatDesc'),
-      modules: [
-        { label: t('nav.enemies'), path: '/archive/enemies', desc: t('nav.enemiesDesc') },
+        { label: t('nav.weapons'), path: '/archive/weapons', desc: t('nav.weaponsDesc') },
+        { label: t('nav.equipment'), path: '/archive/equipment', desc: t('nav.equipmentDesc') },
       ],
     },
     {
       label: t('nav.material'),
       desc: t('nav.materialDesc'),
       modules: [
+        { label: t('nav.enemies'), path: '/archive/enemies', desc: t('nav.enemiesDesc') },
         { label: t('nav.items'), path: '/archive/items', desc: t('nav.itemsDesc') },
-        { label: t('nav.weapons'), path: '/archive/weapons', desc: t('nav.weaponsDesc') },
-        { label: t('nav.equipment'), path: '/archive/equipment', desc: t('nav.equipmentDesc') },
         { label: t('nav.factory'), path: '/archive/factory', desc: t('nav.factoryDesc') },
-      ],
-    },
-    {
-      label: t('nav.geography'),
-      desc: t('nav.geographyDesc'),
-      modules: [
-        { label: t('nav.areas'), path: '/archive/geography', desc: t('nav.areasDesc') },
-        { label: t('nav.map'), path: '/archive/map', desc: t('nav.mapDesc') },
       ],
     },
     {
@@ -45,9 +31,7 @@ function useModuleGroups() {
       modules: [
         { label: t('nav.search'), path: '/archive/search', desc: t('nav.searchDesc') },
         { label: t('nav.story'), path: '/archive/story', desc: t('nav.storyDesc') },
-        { label: t('nav.baker'), path: '/archive/baker', desc: t('nav.bakerDesc') },
         { label: t('nav.activities'), path: '/archive/activities', desc: t('nav.activitiesDesc') },
-        { label: t('nav.updates'), path: '/archive/updates', desc: t('nav.updatesDesc') },
       ],
     },
   ]

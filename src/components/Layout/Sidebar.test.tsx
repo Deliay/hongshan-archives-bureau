@@ -36,18 +36,15 @@ const SOURCE_VERSIONS: Record<string, string> = {
 }
 
 const NAV_GROUPS_CN = [
-  { label: '人事档案', items: ['干员', '干员种族', '干员阵营'] },
-  { label: '威胁档案', items: ['威胁图鉴'] },
-  { label: '物资档案', items: ['道具材料', '武器图鉴', '装备图鉴', '工厂系统'] },
-  { label: '地理档案', items: ['地区地理', '地图'] },
-  { label: '大事记', items: ['档案搜索', 'Baker', '更新日志'] },
+  { label: '终末地档案', items: ['干员', '干员种族', '干员阵营', '武器图鉴', '装备图鉴'] },
+  { label: '世界档案', items: ['威胁图鉴', '道具材料', '工厂系统'] },
+  { label: '大事记', items: ['档案搜索', '剧情纪事', '活动档案'] },
 ]
 
 const NAV_GROUPS_EN = [
-  { label: 'Personnel Files', items: ['Operators', 'Operator Races', 'Operator Factions'] },
-  { label: 'Material Files', items: ['Item Files', 'Weapon Files', 'Gear Files', 'Factory System'] },
-  { label: 'Geography Files', items: ['Area Geography', 'Map'] },
-  { label: 'Chronicle', items: ['Archive Search', 'Baker', 'Update Logs'] },
+  { label: 'Endfield Files', items: ['Operators', 'Operator Races', 'Operator Factions', 'Weapon Files', 'Gear Files'] },
+  { label: 'World Files', items: ['Threat Files', 'Item Files', 'Factory System'] },
+  { label: 'Chronicle', items: ['Archive Search', 'Story Chronicle', 'Activity Archive'] },
 ]
 
 function renderSidebar(locale = 'CN', initialEntries: string[] = ['/archive']) {
@@ -97,6 +94,14 @@ describe('Sidebar', () => {
         const links = screen.queryAllByRole('link', { name: item })
         expect(links.length).toBeGreaterThanOrEqual(1)
       }
+    }
+  })
+
+  it('hides geography, map, Baker and updates entries', () => {
+    renderSidebar('CN')
+    for (const hidden of ['地理档案', '地区地理', '地图', 'Baker', '更新日志']) {
+      expect(screen.queryByRole('link', { name: hidden })).toBeNull()
+      expect(screen.queryByText(hidden)).toBeNull()
     }
   })
 
